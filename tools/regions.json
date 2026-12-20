@@ -1,4 +1,1 @@
-{
- "punta-pacifica": {"file": "punta-buildings.json", "bbox": [8.9695, -79.5195, 8.9830, -79.5020]},
- "avenida-balboa": {"file": "balboa-buildings.json", "bbox": [8.9655, -79.5400, 8.9840, -79.5180]}
-}
+{"punta-pacifica": {"file": "punta-buildings.json", "bbox": [8.9695, -79.5195, 8.983, -79.502]}, "avenida-balboa": {"file": "balboa-buildings.json", "bbox": [8.9655, -79.54, 8.984, -79.518]}, "costa-del-este": {"file": "costa-buildings.json", "bbox": [8.998, -79.482, 9.025, -79.452]}, "san-francisco": {"file": "sanfrancisco-buildings.json", "bbox": [8.982, -79.512, 9.006, -79.484]}, "el-cangrejo": {"file": "cangrejo-buildings.json", "bbox": [8.977, -79.535, 9.0, -79.508]}, "casco-viejo": {"file": "casco-buildings.json", "bbox": [8.949, -79.5395, 8.9565, -79.531]}, "santa-maria": {"file": "santamaria-buildings.json", "bbox": [9.024, -79.488, 9.045, -79.46]}, "clayton": {"file": "clayton-buildings.json", "bbox": [8.99, -79.595, 9.015, -79.565]}, "panama-pacifico": {"file": "pacifico-buildings.json", "bbox": [8.9, -79.62, 8.93, -79.585]}}
