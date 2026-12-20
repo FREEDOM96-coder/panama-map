@@ -1,0 +1,4 @@
+{
+ "punta-pacifica": {"file": "punta-buildings.json", "bbox": [8.9695, -79.5195, 8.9830, -79.5020]},
+ "avenida-balboa": {"file": "balboa-buildings.json", "bbox": [8.9655, -79.5400, 8.9840, -79.5180]}
+}

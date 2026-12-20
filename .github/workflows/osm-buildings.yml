@@ -1,0 +1,33 @@
+name: 답사용 건물 자료 받기
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/regions.json
+      - tools/fetch_osm.py
+      - .github/workflows/osm-buildings.yml
+permissions:
+  contents: write
+concurrency:
+  group: osm-buildings
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 오픈스트리트맵에서 지역별 건물 자료 받기
+        run: python tools/fetch_osm.py
+      - name: 바뀐 자료 파일 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *-buildings.json
+          if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
+          git commit -m "건물 자료 갱신 (오픈스트리트맵)"
+          git push
