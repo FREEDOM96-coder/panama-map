@@ -37,6 +37,10 @@ a{color:inherit}button{font:inherit;color:inherit}
 .gtag{min-height:0;padding:3px 8px;border-radius:12px;border:2px solid #fff;color:#fff;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .gtag.eligible{background:#1f8a5b}.gtag.conditional{background:#c27c0e}.gtag.ineligible{background:#7d8996}
 .gtag.on{border-color:var(--red);transform:scale(1.15)}
+.gtag.sale{background:#0a2a5c}.gtag.rent{background:#0f7a5a}
+.gtag small{font-weight:600;opacity:.85;margin-left:3px}
+.rentline{margin:12px 0 0;font-size:14px;background:rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;line-height:1.45}
+.rentline b{font-size:17px}
 /* 가상 샘플 건물 카드 */
 .bslide .chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;background:#fde7ea;color:#a1001f}
 .bslide h3{font-size:clamp(24px,7vw,30px)!important}
@@ -74,6 +78,17 @@ a{color:inherit}button{font:inherit;color:inherit}
 .kd .row{display:flex;gap:8px;justify-content:flex-end}
 .kd .row button{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer}
 .kd .row .go{background:var(--red);color:#fff;border-color:var(--red)}
+</style>
+
+<style>
+.satbar select{min-height:40px;border-radius:999px;border:1px solid light-dark(#b9c9d6,#2a3d58);background:light-dark(#fff,#1a2c44);color:inherit;font:inherit;font-size:14px;font-weight:700;padding:0 12px}
+.gtag.band{background:#6b2fb3;font-size:12px;white-space:nowrap}
+.bandbox{margin:12px 0 0;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 11px;font-size:13px}
+.bandbox b{display:block;font-size:14px;margin-bottom:6px}
+.bandbox table{width:100%;border-collapse:collapse}
+.bandbox td,.bandbox th{padding:4px 2px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15);font-variant-numeric:tabular-nums}
+.bandbox th{font-weight:600;opacity:.75;font-size:12px}
+.bandbox small{display:block;opacity:.75;margin-top:6px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -123,7 +138,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 </style>
 <section class="mapsec" aria-label="투자 지도"><div class="wrap"><div class="mw" id="mw">
 <div class="tabs" role="tablist"><button role="tab" data-v="country" aria-selected="true">전국 지도</button><button role="tab" data-v="city" aria-selected="false">파나마시티 확대</button><button role="tab" data-v="korean" aria-selected="false">한인 생활</button></div>
-<div class="satbar" id="satbar"><button id="satBtn" aria-pressed="false">위성지도로 보기</button><button id="tagBtn" aria-pressed="false" hidden>가격표 핀 (가상 샘플)</button><span id="satMsg">파나마시티 확대·한인 생활 탭에서 실제 위성지도와 거리뷰를 볼 수 있어요.</span></div>
+<div class="satbar" id="satbar"><button id="satBtn" aria-pressed="false">위성지도로 보기</button><button id="saleBtn" aria-pressed="false" hidden>매매가 핀</button><button id="rentBtn" aria-pressed="false" hidden>임대가 핀</button><select id="bandSel" hidden aria-label="가격 구간 선택"><option value="">구간 시세 끄기</option><option value="s1">매매 $20만~30만</option><option value="s2">매매 $30만~50만</option><option value="s3">매매 $50만~60만</option><option value="r1">월세 $2천~3천</option><option value="r2">월세 $3천~4천</option></select><span id="satMsg">파나마시티 확대·한인 생활 탭에서 실제 위성지도, 매매가·임대가 핀, 거리뷰를 볼 수 있어요.</span></div>
 <div class="map" id="map"></div>
 <div class="chips" id="chips"></div>
 <p class="hint">핀이나 아래 이름을 누르면 카드가 열립니다. 지도는 위치 이해를 돕는 약도입니다.</p>
@@ -179,6 +194,23 @@ a{color:inherit}button{font:inherit;color:inherit}
 .step ul{margin:0;padding-left:18px;font-size:15px}
 .step li{margin:6px 0}
 </style>
+
+<style>
+.pt{margin-top:20px;border-top:2px solid var(--ink)}
+.pt table{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:10px 8px;border-bottom:1px solid var(--line)}
+.pt td{padding:11px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pt td:first-child{font-weight:800}
+.pt tr{cursor:pointer}.pt tr:hover td{background:var(--soft)}
+.pt .m{color:var(--mute);font-size:13px}
+@media(max-width:640px){.pt table{font-size:14px}.pt th,.pt td{padding:9px 5px}}
+</style>
+<section style="padding-top:8px"><div class="wrap">
+<h2>파나마시티 9개 지역 매매가·월세 한눈에</h2>
+<p class="sub">매매가는 ㎡당 호가(2026 1분기), 월세는 2룸(약 100㎡) 기준(2026년 11월). 두 자료의 출처가 달라 수익률을 직접 나눠 계산하지 않았습니다. 행을 누르면 지역 카드가 열립니다.</p>
+<div class="pt" id="pt"></div>
+<p class="note" style="margin-top:10px">매매가: Global Property Guide(2026 1Q) · 클레이턴은 안콘 구역 호가(2026.6) · 파나마 퍼시픽은 Encuentra24 신축 매물. 월세: The LatinVestor(2026.11, ACOBIR 실계약 기반, ~는 추정) · 파나마 퍼시픽은 Panama Relocation Tours(2026 추정).</p>
+</div></section>
 <section><div class="wrap">
 <h2>3년 임대 → 2년 거주, 5년 일정표</h2>
 <p class="sub">투자자 비자는 승인 즉시 영주권이므로, 영주권 5년을 채우는 시점과 투자 유지 5년이 맞물립니다.</p>
@@ -310,7 +342,6 @@ a{color:inherit}button{font:inherit;color:inherit}
 
 <section class="sv" id="sv" role="dialog" aria-label="거리뷰"><div class="svh"><div><b id="svTitle">거리뷰</b><span id="svInfo"></span></div><button id="svClose" aria-label="거리뷰 닫기">×</button></div><div id="svpane"></div></section>
 <div class="kd" id="kd" hidden><form id="kdForm"><h3>위성지도 켜기</h3><p>구글 클라우드에서 만든 API 키를 붙여넣어 주세요. 키는 파일에 들어가지 않고 이 브라우저에만 저장돼요.</p><input id="kdKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza로 시작하는 키" aria-label="API 키"><div class="row"><button type="button" id="kdCancel">취소</button><button class="go" type="submit">켜기</button></div></form></div>
-<script type="application/json" id="bdata">{"meta":{"schemaVersion":"1.0.0","rulesetId":"PA-QIV-2026-09","generatedAt":"2026-12-19T21:39:15.239Z","disclaimer":"가상 샘플 데이터입니다. 건물명·개발사·가격은 실제와 무관하며, 영주권 판정은 예비 판정입니다."},"items":[{"id":"PA-PTY-PPC-0001","geom":{"type":"Polygon","coordinates":[[[-79.51295,8.97865],[-79.51265,8.97865],[-79.51265,8.97895],[-79.51295,8.97895],[-79.51295,8.97865]]]},"b":{"buildingId":"PA-PTY-PPC-0001","name":"Torre Brisa del Pacífico","address":{"line1":"Calle Punta Darién, Punta Pacífica","corregimiento":"San Francisco","city":"Panamá","country":"PA"},"zone":"punta_pacifica","centroid":{"lat":8.9788,"lng":-79.5128},"floors":62,"totalUnits":180,"heightM":230,"yearBuilt":2025,"completionStatus":"completed","developer":"Grupo Arenal Desarrollos","amenities":["infinity pool","gym","24h security","ocean view"],"imageUrls":[],"sources":[{"sourceId":"manual-2026-12","kind":"manual","name":"내부 수기 입력 (가상 샘플)","observedAt":"2026-12-15T10:00:00-05:00","verified":false}],"updatedAt":"2026-12-15T10:00:00-05:00","units":[{"unitId":"PA-PTY-PPC-0001-38B","buildingId":"PA-PTY-PPC-0001","label":"38B","floor":38,"bedrooms":2,"bathrooms":2,"areaM2":98,"areaBasis":"total","priceUsd":345000,"rentMonthlyUsd":1900,"rentKind":"asking","hoaMonthlyUsd":260,"saleType":"first_sale","sellerType":"developer","listingStatus":"for_sale","sources":[{"sourceId":"dev-pricelist-arenal","kind":"developer","name":"개발사 분양가표 (가상)","observedAt":"2026-12-10T09:00:00-05:00","verified":false}],"updatedAt":"2026-12-10T09:00:00-05:00","derived":{"pricePerM2Usd":3520,"grossYieldPct":6.61,"capRatePct":3.48,"noiAnnualUsd":11997,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","개발사로부터의 최초 분양(첫 소유권 이전)인지 등기·분양계약서로 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"eligible","route":"first_sale_from_developer","thresholdUsd":300000,"unencumberedUsd":345000,"reasons":["저당 없는 금액 $345,000 ≥ 기준 $300,000"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"yes","summary":"바로 영주권 신청 가능 금액","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-PPC-0001-51A","buildingId":"PA-PTY-PPC-0001","label":"51A","floor":51,"bedrooms":3,"bathrooms":3,"areaM2":140,"areaBasis":"total","priceUsd":480000,"rentMonthlyUsd":2600,"rentKind":"asking","hoaMonthlyUsd":370,"saleType":"secondary","sellerType":"private","listingStatus":"for_sale_and_rent","sources":[{"sourceId":"broker-a","kind":"broker","name":"현지 중개사 A (가상)","observedAt":"2026-12-12T14:00:00-05:00","verified":false}],"updatedAt":"2026-12-12T14:00:00-05:00","derived":{"pricePerM2Usd":3429,"grossYieldPct":6.5,"capRatePct":3.42,"noiAnnualUsd":16428,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"ineligible","route":"secondary","thresholdUsd":500000,"unencumberedUsd":480000,"reasons":["매매가 $480,000 < 기준 $500,000 ($20,000 부족)"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"no","summary":"$20,000 부족","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-PPC-0001-60C","buildingId":"PA-PTY-PPC-0001","label":"60C","floor":60,"bedrooms":3,"bathrooms":4,"areaM2":185,"areaBasis":"total","priceUsd":690000,"rentMonthlyUsd":3500,"rentKind":"asking","hoaMonthlyUsd":480,"saleType":"secondary","sellerType":"private","listingStatus":"for_sale","sources":[{"sourceId":"broker-a","kind":"broker","name":"현지 중개사 A (가상)","observedAt":"2026-12-12T14:00:00-05:00","verified":false}],"updatedAt":"2026-12-12T14:00:00-05:00","derived":{"pricePerM2Usd":3730,"grossYieldPct":6.09,"capRatePct":3.23,"noiAnnualUsd":22320,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"eligible","route":"secondary","thresholdUsd":500000,"unencumberedUsd":690000,"reasons":["저당 없는 금액 $690,000 ≥ 기준 $500,000"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"yes","summary":"바로 영주권 신청 가능 금액","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]}],"summary":{"unitsListed":3,"minPriceUsd":345000,"medianPricePerM2Usd":3520,"eligibleUnits":2,"conditionalUnits":0,"bestCapRatePct":3.48,"mapStatus":"eligible"}}},{"id":"PA-PTY-CDE-0001","geom":{"type":"Point","coordinates":[-79.4705,9.0085]},"b":{"buildingId":"PA-PTY-CDE-0001","name":"Residencial Mangle Alto","address":{"line1":"Avenida Centenario, Costa del Este","corregimiento":"Juan Díaz","city":"Panamá","country":"PA"},"zone":"costa_del_este","centroid":{"lat":9.0085,"lng":-79.4705},"floors":34,"totalUnits":120,"heightM":120,"completionStatus":"under_construction","developer":"Constructora Bahía Este","amenities":["kids club","coworking","pet park"],"imageUrls":[],"sources":[{"sourceId":"manual-2026-12","kind":"manual","name":"내부 수기 입력 (가상 샘플)","observedAt":"2026-12-15T10:00:00-05:00","verified":false}],"updatedAt":"2026-12-15T10:00:00-05:00","units":[{"unitId":"PA-PTY-CDE-0001-12A","buildingId":"PA-PTY-CDE-0001","label":"12A","floor":12,"bedrooms":2,"bathrooms":2,"areaM2":92,"areaBasis":"total","priceUsd":298000,"rentMonthlyUsd":1500,"rentKind":"estimate","hoaMonthlyUsd":220,"saleType":"first_sale","sellerType":"developer","listingStatus":"for_sale","sources":[{"sourceId":"dev-pricelist-bahia","kind":"developer","name":"개발사 분양가표 (가상)","observedAt":"2026-12-08T09:00:00-05:00","verified":false}],"updatedAt":"2026-12-08T09:00:00-05:00","derived":{"pricePerM2Usd":3239,"grossYieldPct":6.04,"capRatePct":3.03,"noiAnnualUsd":9040,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","개발사로부터의 최초 분양(첫 소유권 이전)인지 등기·분양계약서로 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"ineligible","route":"first_sale_from_developer","thresholdUsd":300000,"unencumberedUsd":298000,"reasons":["매매가 $298,000 < 기준 $300,000 ($2,000 부족)"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"no","summary":"$2,000 부족","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-CDE-0001-20B","buildingId":"PA-PTY-CDE-0001","label":"20B","floor":20,"bedrooms":3,"bathrooms":2,"areaM2":118,"areaBasis":"total","priceUsd":365000,"rentMonthlyUsd":1900,"rentKind":"estimate","hoaMonthlyUsd":280,"saleType":"first_sale","sellerType":"developer","listingStatus":"for_sale","sources":[{"sourceId":"dev-pricelist-bahia","kind":"developer","name":"개발사 분양가표 (가상)","observedAt":"2026-12-08T09:00:00-05:00","verified":false}],"updatedAt":"2026-12-08T09:00:00-05:00","derived":{"pricePerM2Usd":3093,"grossYieldPct":6.25,"capRatePct":3.19,"noiAnnualUsd":11657,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","개발사로부터의 최초 분양(첫 소유권 이전)인지 등기·분양계약서로 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"eligible","route":"first_sale_from_developer","thresholdUsd":300000,"unencumberedUsd":365000,"reasons":["저당 없는 금액 $365,000 ≥ 기준 $300,000"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"yes","summary":"바로 영주권 신청 가능 금액","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]}],"summary":{"unitsListed":2,"minPriceUsd":298000,"medianPricePerM2Usd":3166,"eligibleUnits":1,"conditionalUnits":0,"bestCapRatePct":3.19,"mapStatus":"eligible"}}},{"id":"PA-PTY-ECJ-0001","geom":{"type":"Polygon","coordinates":[[[-79.52985,8.99335],[-79.52955,8.99335],[-79.52955,8.99365],[-79.52985,8.99365],[-79.52985,8.99335]]]},"b":{"buildingId":"PA-PTY-ECJ-0001","name":"Edificio Los Guayacanes","address":{"line1":"Vía Argentina, El Cangrejo","corregimiento":"Bella Vista","city":"Panamá","country":"PA"},"zone":"el_cangrejo","centroid":{"lat":8.9935,"lng":-79.5297},"floors":18,"totalUnits":64,"heightM":58,"yearBuilt":2012,"completionStatus":"completed","amenities":["rooftop terrace","parking"],"imageUrls":[],"sources":[{"sourceId":"manual-2026-12","kind":"manual","name":"내부 수기 입력 (가상 샘플)","observedAt":"2026-12-15T10:00:00-05:00","verified":false}],"updatedAt":"2026-12-15T10:00:00-05:00","units":[{"unitId":"PA-PTY-ECJ-0001-7B","buildingId":"PA-PTY-ECJ-0001","label":"7B","floor":7,"bedrooms":2,"bathrooms":2,"areaM2":86,"areaBasis":"interior","priceUsd":215000,"rentMonthlyUsd":1350,"rentKind":"contracted","hoaMonthlyUsd":180,"saleType":"secondary","sellerType":"private","listingStatus":"for_sale","sources":[{"sourceId":"broker-b","kind":"broker","name":"현지 중개사 B (가상)","observedAt":"2026-12-05T11:00:00-05:00","verified":true}],"updatedAt":"2026-12-05T11:00:00-05:00","derived":{"pricePerM2Usd":2500,"grossYieldPct":7.53,"capRatePct":3.98,"noiAnnualUsd":8558,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"ineligible","route":"secondary","thresholdUsd":500000,"unencumberedUsd":215000,"reasons":["매매가 $215,000 < 기준 $500,000 ($285,000 부족)"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"no","summary":"$285,000 부족","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-ECJ-0001-15A","buildingId":"PA-PTY-ECJ-0001","label":"15A","floor":15,"bedrooms":3,"bathrooms":2,"areaM2":120,"areaBasis":"interior","priceUsd":340000,"rentMonthlyUsd":1700,"rentKind":"asking","hoaMonthlyUsd":230,"saleType":"unknown","sellerType":"unknown","listingStatus":"for_sale","sources":[{"sourceId":"portal-x","kind":"portal","name":"매물 포털 X (가상)","observedAt":"2026-12-14T08:00:00-05:00","verified":false}],"updatedAt":"2026-12-14T08:00:00-05:00","derived":{"pricePerM2Usd":2833,"grossYieldPct":6,"capRatePct":3.1,"noiAnnualUsd":10546,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"conditional","route":"undetermined","thresholdUsd":500000,"unencumberedUsd":340000,"reasons":["최초 분양/재판매 여부 또는 매도인이 확인되지 않음","개발사 최초 분양으로 확인되면 기준 $300,000 적용 → 적격 가능"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"maybe","summary":"조건 확인 후 가능","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-ECJ-0001-3C","buildingId":"PA-PTY-ECJ-0001","label":"3C","floor":3,"bedrooms":1,"bathrooms":1,"areaM2":62,"areaBasis":"interior","priceUsd":null,"rentMonthlyUsd":1100,"rentKind":"asking","saleType":"unknown","sellerType":"unknown","listingStatus":"for_rent","sources":[{"sourceId":"broker-b","kind":"broker","name":"현지 중개사 B (가상)","observedAt":"2026-12-05T11:00:00-05:00","verified":false}],"updatedAt":"2026-12-05T11:00:00-05:00","derived":{"pricePerM2Usd":null,"grossYieldPct":null,"capRatePct":null,"noiAnnualUsd":null,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인"],"status":"ineligible","route":"not_for_sale","thresholdUsd":null,"unencumberedUsd":null,"reasons":["매매 가격이 없는 유닛(임대 전용 등)"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[]}],"summary":{"unitsListed":3,"minPriceUsd":215000,"medianPricePerM2Usd":2667,"eligibleUnits":0,"conditionalUnits":1,"bestCapRatePct":3.98,"mapStatus":"conditional"}}},{"id":"PA-PTY-MBL-0001","geom":{"type":"Polygon","coordinates":[[[-79.52395,8.98205],[-79.52365,8.98205],[-79.52365,8.98235],[-79.52395,8.98235],[-79.52395,8.98205]]]},"b":{"buildingId":"PA-PTY-MBL-0001","name":"Torre Coral de Marbella","address":{"line1":"Calle 53 Este, Marbella","corregimiento":"Bella Vista","city":"Panamá","country":"PA"},"zone":"marbella","centroid":{"lat":8.9822,"lng":-79.5238},"floors":45,"totalUnits":150,"heightM":160,"yearBuilt":2019,"completionStatus":"completed","developer":"Inversiones Coralina","amenities":["pool","gym","concierge"],"imageUrls":[],"sources":[{"sourceId":"manual-2026-12","kind":"manual","name":"내부 수기 입력 (가상 샘플)","observedAt":"2026-12-15T10:00:00-05:00","verified":false}],"updatedAt":"2026-12-15T10:00:00-05:00","units":[{"unitId":"PA-PTY-MBL-0001-22A","buildingId":"PA-PTY-MBL-0001","label":"22A","floor":22,"bedrooms":3,"bathrooms":3,"areaM2":150,"areaBasis":"total","priceUsd":520000,"rentMonthlyUsd":2700,"rentKind":"asking","hoaMonthlyUsd":400,"saleType":"secondary","sellerType":"bank","listingStatus":"for_sale","sources":[{"sourceId":"broker-a","kind":"broker","name":"현지 중개사 A (가상)","observedAt":"2026-12-11T10:00:00-05:00","verified":false}],"updatedAt":"2026-12-11T10:00:00-05:00","derived":{"pricePerM2Usd":3467,"grossYieldPct":6.23,"capRatePct":3.23,"noiAnnualUsd":16786,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"eligible","route":"secondary","thresholdUsd":500000,"unencumberedUsd":520000,"reasons":["저당 없는 금액 $520,000 ≥ 기준 $500,000"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"yes","summary":"바로 영주권 신청 가능 금액","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]},{"unitId":"PA-PTY-MBL-0001-30D","buildingId":"PA-PTY-MBL-0001","label":"30D","floor":30,"bedrooms":2,"bathrooms":2,"areaM2":125,"areaBasis":"total","priceUsd":410000,"rentMonthlyUsd":2200,"rentKind":"asking","hoaMonthlyUsd":330,"saleType":"first_sale","sellerType":"developer","listingStatus":"for_sale","sources":[{"sourceId":"dev-inventory-coralina","kind":"developer","name":"개발사 잔여 재고 목록 (가상)","observedAt":"2026-12-09T09:00:00-05:00","verified":false}],"updatedAt":"2026-12-09T09:00:00-05:00","occupiedOrLeasedBefore":true,"derived":{"pricePerM2Usd":3280,"grossYieldPct":6.44,"capRatePct":3.31,"noiAnnualUsd":13586,"capRateAssumptions":{"occupancyRate":0.9,"mgmtFeeRate":0.1,"annualInsuranceUsd":600,"propertyTaxRate":0.005,"maintenanceRate":0.05},"eligibility":{"rulesetId":"PA-QIV-2026-09","checklist":["투자 자금이 해외에서 송금되었음을 은행 서류로 증빙","최소 5년 보유 유지","공공등기소(Registro Público)에서 근저당·압류 없음 확인","융자를 쓴다면 기준 금액만큼은 자기자금(저당 없음)이어야 함"],"status":"ineligible","route":"secondary","thresholdUsd":500000,"unencumberedUsd":410000,"reasons":["매매가 $410,000 < 기준 $500,000 ($90,000 부족)","이전에 임대·거주 이력이 있어 신규 분양 기준($300k)을 적용할 수 없음"]},"computedAt":"2026-12-19T21:39:15.239Z"},"paths":[{"id":"qiv","name":"투자 영주권 (Qualified Investor)","status":"no","summary":"$90,000 부족","detail":"처음부터 영주권. 개발사 신규 분양 $300k 이상, 그 외 $500k 이상. 기준 금액만큼 저당 없이, 해외 자금으로, 5년 보유."},{"id":"friendly","name":"우호국 비자 (Friendly Nations, 한국 포함)","status":"yes","summary":"부동산 요건 충족 금액","detail":"부동산 $200,000 이상. 2년 임시 거주 후 영주권 전환. 우호국 국적자만 가능."},{"id":"pensionado","name":"은퇴 비자 (Pensionado)","status":"maybe","summary":"평생 연금 월 $750 이상이면 가능","detail":"이 부동산($100,000 초과)을 보유하면 연금 요건이 월 $1,000에서 $750로 낮아짐."}]}],"summary":{"unitsListed":2,"minPriceUsd":410000,"medianPricePerM2Usd":3374,"eligibleUnits":1,"conditionalUnits":0,"bestCapRatePct":3.31,"mapStatus":"eligible"}}}]}</script>
 <script>
 {
 const R=[
@@ -555,14 +586,29 @@ addEventListener('hashchange',()=>{const id=location.hash.slice(1),r=R.find(x=>x
 // ===================== 위성지도 합치기 =====================
 // 파나마시티 확대·한인 생활 탭을 구글 위성지도로 보여주고, 지역 핀·거리뷰·(선택) 가상 샘플 가격표를 얹는다.
 // 키가 없거나 지도를 못 불러오면 원래 약도(2D)로 자동으로 돌아간다.
-const BD=JSON.parse(document.getElementById('bdata').textContent).items;
+// 9개 지역 매매가·월세 (출처가 다르므로 수익률을 직접 나눠 계산하지 않음)
+// 매매가: Global Property Guide 2026 1Q 호가(재판매/신축, ㎡당) · 클레이턴은 2026.6 안콘 구역 호가, 파나마 퍼시픽은 Encuentra24 신축 매물
+// 월세: The LatinVestor 2026.11 (2룸 약 100㎡, ACOBIR 실계약 자료 기반, ~는 추정) · 파나마 퍼시픽은 Panama Relocation Tours 2026 추정
+const PR={
+ 'punta-pacifica':{sale:2200,saleNew:4300,rent:'~1,270',rentN:1270},
+ 'avenida-balboa':{sale:2400,saleNew:3300,rent:'~1,240',rentN:1240},
+ 'casco-viejo':{sale:3800,saleNew:4300,rent:'~1,710',rentN:1710},
+ 'el-cangrejo':{sale:1770,saleNew:2800,rent:'~1,040',rentN:1040},
+ 'san-francisco':{sale:1900,saleNew:3500,rent:'1,080',rentN:1080},
+ 'costa-del-este':{sale:2500,saleNew:3800,rent:'1,480',rentN:1480},
+ 'santa-maria':{sale:2900,saleNew:3800,rent:'~1,970',rentN:1970},
+ 'clayton':{sale:2422,saleNew:null,saleNote:'안콘 구역 호가',rent:'~1,090',rentN:1090},
+ 'panama-pacifico':{sale:null,saleNew:2688,saleNote:'신축 매물',rent:'1,500–1,800',rentN:1650,rentNote:'추정'}
+};
+const rt=d=>d.rent.startsWith('~')?'~$'+d.rent.slice(1):'$'+d.rent;
+const RENT_SRC='The LatinVestor 2026.11 (2룸 약 100㎡ 실계약 기반, ~는 추정)';
 const KEY_STORE='panama-invest-map-key';
-const satBtn=document.getElementById('satBtn'),tagBtn=document.getElementById('tagBtn'),satMsg=document.getElementById('satMsg');
-let sat=false,tagsOn=false,gReady=false,gLoading=false,gmapEl=null,gmap=null,GL={},gMarks=[];
+const satBtn=document.getElementById('satBtn'),saleBtn=document.getElementById('saleBtn'),rentBtn=document.getElementById('rentBtn'),satMsg=document.getElementById('satMsg');
+let sat=false,saleOn=false,rentOn=false,gReady=false,gLoading=false,gmapEl=null,gmap=null,GL={},gMarks=[];
 const getKey=()=>{try{return localStorage.getItem(KEY_STORE)}catch(e){return null}};
 const setKey=k=>{try{k?localStorage.setItem(KEY_STORE,k):localStorage.removeItem(KEY_STORE)}catch(e){}};
 function msg(t){satMsg.textContent=t}
-function satOff(t){sat=false;satBtn.setAttribute('aria-pressed','false');satBtn.textContent='위성지도로 보기';tagBtn.hidden=true;if(t)msg(t);draw(view)}
+function satOff(t){sat=false;satBtn.setAttribute('aria-pressed','false');satBtn.textContent='위성지도로 보기';saleBtn.hidden=rentBtn.hidden=true;bandSel.hidden=true;if(t)msg(t);draw(view)}
 window.gm_authFailure=()=>{setKey(null);gReady=false;satOff('API 키가 거부됐어요. 키와 구글 콘솔의 웹사이트 제한('+location.origin+'/*)을 확인한 뒤 다시 켜 주세요. 약도로 돌아왔어요.')};
 async function loadG(key){
   if(gReady)return true;if(gLoading)return false;gLoading=true;msg('구글 지도를 불러오는 중…');
@@ -591,12 +637,17 @@ function mountG(k){
     const m=new GL.AdvancedMarkerElement({map:gmap,position:{lat:r.lat,lng:r.lon},content:el,title:r.ko,zIndex:5});
     m.addListener('click',()=>open(r.id,el));gMarks.push(m);
   });
-  if(k==='city'&&tagsOn)BD.forEach(it=>{
-    const b=it.b,st=b.summary.mapStatus,p=b.summary.minPriceUsd;
-    const el=document.createElement('button');el.className='gtag '+st+(cur&&cur.id==='b:'+it.id?' on':'');el.dataset.gid='b:'+it.id;
-    el.textContent=p==null?'임대':'$'+Math.round(p/1000)+'k';el.setAttribute('aria-label',b.name+' (가상 샘플) 카드 열기');
-    const m=new GL.AdvancedMarkerElement({map:gmap,position:b.centroid,content:el,title:b.name+' (가상 샘플)',zIndex:9});
-    m.addListener('click',()=>openB(it.id,el));gMarks.push(m);
+  if(k==='city')R.filter(r=>r.v==='city'&&PR[r.id]).forEach(r=>{
+    const d=PR[r.id];
+    const add=(cls,html,dlat,label)=>{
+      const el=document.createElement('button');el.className='gtag '+cls+(cur&&cur.id===r.id?' on':'');el.dataset.gid=r.id;
+      el.innerHTML=html;el.setAttribute('aria-label',r.ko+' '+label+' · 카드 열기');
+      const m=new GL.AdvancedMarkerElement({map:gmap,position:{lat:r.lat-dlat,lng:r.lon},content:el,title:r.ko+' '+label,zIndex:8});
+      m.addListener('click',()=>open(r.id,el));gMarks.push(m);
+    };
+    if(saleOn){const v=d.sale??d.saleNew;add('sale','$'+v.toLocaleString('en-US')+'<small>/㎡</small>',.0022,'매매가 ㎡당 $'+v.toLocaleString('en-US')+(d.sale?'':' (신축)'))}
+    if(bandOn&&BANDS[r.id])add('band',bandTxt(BANDS[r.id][bandOn]),.0066,BANDS[r.id][bandOn].label+' 시세');
+    if(rentOn)add('rent',rt(d)+'<small>/월</small>',saleOn?.0044:.0022,'월세 '+rt(d));
   });
 }
 const _draw=draw;
@@ -604,7 +655,7 @@ draw=function(k){
   _draw(k);
   const useG=sat&&gReady&&k!=='country';
   if(useG)mountG(k);
-  tagBtn.hidden=!(sat&&gReady&&k==='city');
+  saleBtn.hidden=rentBtn.hidden=!(sat&&gReady&&k==='city');bandSel.hidden=saleBtn.hidden;
   if(sat&&k==='country')msg('전국 지도는 약도로 보여요. 파나마시티 확대·한인 생활 탭에서 위성지도가 나와요.');
 };
 const _mark=mark;
@@ -616,45 +667,38 @@ satBtn.addEventListener('click',async()=>{
   if(view==='country')draw('city');
   if(await loadG(key))draw(view);else satOff();
 });
-tagBtn.addEventListener('click',()=>{tagsOn=!tagsOn;tagBtn.setAttribute('aria-pressed',String(tagsOn));if(tagsOn)msg('주의: 가격표 핀은 기능 확인용 가상 샘플이에요. 실제 매물이 아니니 고객에게 보여주지 마세요.');draw(view)});
+saleBtn.addEventListener('click',()=>{saleOn=!saleOn;saleBtn.setAttribute('aria-pressed',String(saleOn));if(saleOn)msg('매매가 핀: ㎡당 재판매 호가 (2026 1분기). 신축 분양가는 카드에서 확인하세요.');draw(view)});
+rentBtn.addEventListener('click',()=>{rentOn=!rentOn;rentBtn.setAttribute('aria-pressed',String(rentOn));if(rentOn)msg('임대가 핀: 2룸(약 100㎡) 월세 (2026년 11월 자료). 지역 평균이며 건물마다 차이가 커요.');draw(view)});
 const kd=document.getElementById('kd'),kdKey=document.getElementById('kdKey');
 document.getElementById('kdCancel').addEventListener('click',()=>{kd.hidden=true});
 document.getElementById('kdForm').addEventListener('submit',e=>{e.preventDefault();const k=kdKey.value.trim();if(!k)return kdKey.focus();setKey(k);kd.hidden=true;satBtn.click()});
 
-// ---------- 가상 샘플 건물 카드 (기존 카드 창을 그대로 사용) ----------
-const B_BADGE={eligible:['ok','영주권 적격'],conditional:['warn','조건부 적격'],ineligible:['bad','영주권 부적격']};
-const B_RANK={eligible:0,conditional:1,ineligible:2},B_MARK={yes:'가능',maybe:'조건부',no:'불가'},B_RK={asking:'호가',contracted:'실계약',estimate:'추정'};
-const usd=n=>n==null?'—':'$'+Math.round(n).toLocaleString('en-US'),pc=n=>n==null?'—':n.toFixed(1)+'%';
-let bCur=null;
-function bSlide(b,unitId){
-  const pick=b.units.find(u=>u.unitId===unitId)||(()=>{const s=b.units.filter(u=>u.priceUsd),p=s.length?s:b.units;return p.slice().sort((x,y)=>B_RANK[x.derived.eligibility.status]-B_RANK[y.derived.eligibility.status]||(x.priceUsd||0)-(y.priceUsd||0))[0]})();
-  const u=pick,d=u.derived,e=d.eligibility,[bc,bt]=B_BADGE[e.status];
-  const sale=u.saleType==='first_sale'?(u.occupiedOrLeasedBefore?'신규 분양 (임대 이력)':'신규 분양'):u.saleType==='secondary'?'중고 (재판매)':'확인 필요';
-  return `<article class="slide bslide"><span class="chip">가상 샘플 · 실제 매물 아님</span><h3 id="cardT">${esc(b.name)}</h3><p class="es" style="opacity:1;color:var(--mute)">${esc(b.address.line1)}</p>
-  <button class="svb" data-sv="b">거리에서 보기 (거리뷰)</button>
-  ${b.units.length>1?`<div class="units" role="tablist">${b.units.map(x=>`<button class="ut ${B_BADGE[x.derived.eligibility.status][0]}" role="tab" aria-selected="${x.unitId===u.unitId}" data-u="${esc(x.unitId)}"><b>${esc(x.label)}</b><span>${x.priceUsd?usd(x.priceUsd):'임대'}</span></button>`).join('')}</div>`:''}
-  ${u.priceUsd?`<div class="badge ${bc}"><strong>${bt}</strong><span>예비 판정 · ${esc(e.reasons[0])}</span></div>`:'<div class="badge none"><strong>매매 매물 아님</strong><span>임대 전용 유닛</span></div>'}
-  <dl class="bm"><div class="big"><dt>매매가</dt><dd>${usd(u.priceUsd)}</dd></div><div class="big"><dt>수익률 (비용 차감 후)</dt><dd>${pc(d.capRatePct)}</dd></div>
-  <div><dt>월세${u.rentKind?' · '+B_RK[u.rentKind]:''}</dt><dd>${usd(u.rentMonthlyUsd)}</dd></div><div><dt>표면 수익률</dt><dd>${pc(d.grossYieldPct)}</dd></div>
-  <div><dt>면적</dt><dd>${esc(u.areaM2)} ㎡</dd></div><div><dt>㎡당 가격</dt><dd>${usd(d.pricePerM2Usd)}</dd></div><div><dt>구분</dt><dd>${sale}</dd></div><div><dt>층</dt><dd>${u.floor?u.floor+'층':'—'}</dd></div></dl>
-  ${u.paths.length?`<h4 style="margin-top:16px">이 금액으로 가능한 비자 경로</h4><ul class="vp">${u.paths.map(p=>`<li class="${p.status}"><span class="mk">${B_MARK[p.status]}</span><div><b>${esc(p.name)}</b><p>${esc(p.summary)}</p><small>${esc(p.detail)}</small></div></li>`).join('')}</ul>`:''}
-  <p class="src">가상 샘플 데이터 · 규정 ${esc(e.rulesetId)} 기준 예비 판정이며 법률 자문이 아닙니다.</p></article>`;
-}
-function openB(id,trig){
-  const b=BD.find(x=>x.id===id).b;bCur={id,unit:null};
-  cur={id:'b:'+id};last=trig||null;ns=1;
-  cardN.textContent='가상 샘플 건물';deck.innerHTML=bSlide(b,null);
-  ov.hidden=false;document.body.style.overflow='hidden';deck.scrollLeft=0;sl=0;nav();mark();xb.focus();
-}
 // 지역 카드 첫 장에 거리뷰 버튼 추가 (위성지도를 켰을 때만)
 const _slides=slides;
-slides=function(r){let h=_slides(r);if(gReady&&!r.q&&r.v!=='country')h=h.replace('<p class="swipe">',`<button class="svb" data-sv="r">이 동네 거리뷰 보기</button><p class="swipe">`).replace(/(<ul>[\s\S]*?<\/ul>)(<p class="src">위치는)/,`$1<button class="svb" data-sv="r">이 주변 거리뷰 보기</button>$2`);return h};
+slides=function(r){let h=_slides(r);
+  if(BANDS[r.id])h=h.replace('<p class="swipe">',bandBox(r.id)+'<p class="swipe">');
+  const d=PR[r.id];if(d)h=h.replace('<p class="swipe">',`<p class="rentline">월세 (2룸·약 100㎡) <b>${rt(d)}</b>${d.rentNote?' · '+d.rentNote:''}<br><small>${d.rentNote?'Panama Relocation Tours 2026':RENT_SRC}</small></p><p class="swipe">`);if(gReady&&!r.q&&r.v!=='country')h=h.replace('<p class="swipe">',`<button class="svb" data-sv="r">이 동네 거리뷰 보기</button><p class="swipe">`).replace(/(<ul>[\s\S]*?<\/ul>)(<p class="src">위치는)/,`$1<button class="svb" data-sv="r">이 주변 거리뷰 보기</button>$2`);return h};
 deck.addEventListener('click',e=>{
-  const t=e.target.closest('[data-u],[data-sv]');if(!t)return;
-  if(t.dataset.u){const b=BD.find(x=>x.id===bCur.id).b;bCur.unit=t.dataset.u;deck.innerHTML=bSlide(b,bCur.unit);return}
-  if(t.dataset.sv==='b'){const b=BD.find(x=>x.id===bCur.id).b;openSv({lat:b.centroid.lat,lng:b.centroid.lng,name:b.name+' (가상 샘플)',h:b.heightM})}
-  else if(cur){const r=R.find(x=>x.id===cur.id);if(r)openSv({lat:r.lat,lng:r.lon,name:r.ko,h:40})}
+  const t=e.target.closest('[data-sv]');if(!t||!cur)return;
+  const r=R.find(x=>x.id===cur.id);if(r)openSv({lat:r.lat,lng:r.lon,name:r.ko,h:40});
 });
+
+
+document.getElementById('pt').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>지역</th><th>재판매 ㎡당</th><th>신축 ㎡당</th><th>2룸 월세</th></tr></thead><tbody>'+R.filter(r=>r.v==='city'&&PR[r.id]).map(r=>{const d=PR[r.id],f=n=>n==null?'—':'$'+n.toLocaleString('en-US');return `<tr data-id="${r.id}" tabindex="0"><td>${esc(r.m||r.ko)}</td><td>${f(d.sale)}${d.saleNote&&d.sale?'<br><span class="m">'+d.saleNote+'</span>':''}</td><td>${d.saleNew?f(d.saleNew):'<span class="m">자료 없음</span>'}</td><td>${rt(d)}${d.rentNote?'<br><span class="m">'+d.rentNote+'</span>':''}</td></tr>`}).join('')+'</tbody></table></div>';
+document.getElementById('pt').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-id]');if(t)open(t.dataset.id,t)}});
+
+
+// ---------- 가격 구간별 시세 (개별 매물 없이 중간값만) ----------
+// Encuentra24 아파트 호가 표본, 2026년 7~12월 게시분, 중복 등록 제거. 푼타 파시피카만 준비됨
+const BANDS={"punta-pacifica": {"s1": {"label": "매매 $20만~30만", "unit": "sale", "n": 10, "nArea": 9, "price": 265000, "ppm": 1812, "ppmMin": 1676.5, "ppmMax": 2443.2, "area": 126}, "s2": {"label": "매매 $30만~50만", "unit": "sale", "n": 10, "nArea": 7, "price": 400000, "ppm": 2029, "ppmMin": 1700.0, "ppmMax": 2830.2, "area": 187}, "s3": {"label": "매매 $50만~60만", "unit": "sale", "n": 8, "nArea": 6, "price": 550000, "ppm": 2083, "ppmMin": 1858.1, "ppmMax": 2917.1, "area": 264}, "r1": {"label": "월세 $2천~3천", "unit": "rent", "n": 8, "nArea": 5, "price": 2350, "ppm": 13.8, "ppmMin": 9.7, "ppmMax": 21.7, "area": 165}, "r2": {"label": "월세 $3천~4천", "unit": "rent", "n": 4, "nArea": 4, "price": 3500, "ppm": 13.7, "ppmMin": 11.4, "ppmMax": 19.6, "area": 265}}};
+const BAND_SRC='Encuentra24 아파트 호가 표본(2026.7~12 게시, 중복 제거, 내려간 매물 포함) · 2026.12.20 집계';
+const bandSel=document.getElementById('bandSel');let bandOn='';
+bandSel.addEventListener('change',()=>{bandOn=bandSel.value;if(bandOn){const any=Object.values(BANDS)[0][bandOn];msg(any.label+': 자료가 있는 지역만 보라색 핀으로 표시돼요 (현재 푼타 파시피카). 표본이 적어 참고용이에요.')}draw(view)});
+const bandTxt=b=>b.unit==='sale'?`중간 $${Math.round(b.price/1000)}k · ㎡ $${b.ppm.toLocaleString('en-US')} · ${b.n}건`:`중간 $${b.price.toLocaleString('en-US')} · ㎡ $${b.ppm} · ${b.n}건`;
+function bandBox(id){const d=BANDS[id];if(!d)return '';
+  return `<div class="bandbox"><b>가격대별 아파트 호가 중간값</b><table><tr><th>구간</th><th>표본</th><th>${'중간 가격'}</th><th>㎡당</th><th>면적</th></tr>`+
+  Object.values(d).map(b=>`<tr><td>${b.label.replace('매매 ','').replace('월세 ','월 ')}</td><td>${b.n}건</td><td>${b.unit==='sale'?'$'+Math.round(b.price/1000)+'k':'$'+b.price.toLocaleString('en-US')}</td><td>${b.unit==='sale'?'$'+b.ppm.toLocaleString('en-US'):'$'+b.ppm}</td><td>${b.area}㎡</td></tr>`).join('')+
+  `</table><small>표본이 4~10건이라 참고용입니다. 출처: ${BAND_SRC}</small></div>`}
 
 // ---------- 거리뷰 ----------
 const rad=d=>d*Math.PI/180;
