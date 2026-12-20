@@ -172,9 +172,13 @@ async function start(key) {
   $('setup').style.display = 'none';
   bootGoogle(key);
   try {
-    const [maps, marker, sv] = await Promise.all(['maps', 'marker', 'streetView'].map(n => google.maps.importLibrary(n)));
-    Lib = { ...maps, ...marker, ...sv };
-  } catch (e) { return showError('구글 지도 스크립트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); }
+    // 구글 라이브러리는 "펼치기(...)"로 복사하면 내용이 빠질 수 있어서 필요한 것만 직접 꺼낸다
+    const { Map, Polygon } = await google.maps.importLibrary('maps');
+    const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+    const { StreetViewService, StreetViewPanorama } = await google.maps.importLibrary('streetView');
+    Lib = { Map, Polygon, AdvancedMarkerElement, StreetViewService, StreetViewPanorama };
+  } catch (e) { return showError('구글 지도 스크립트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (' + (e && e.message || e) + ')'); }
+  try {
   map = new Lib.Map($('map'), {
     center: DEFAULT.center, zoom: DEFAULT.zoom, mapId: MAP_ID, mapTypeId: 'hybrid',
     mapTypeControl: true, mapTypeControlOptions: { position: google.maps.ControlPosition.TOP_RIGHT },
@@ -191,6 +195,7 @@ async function start(key) {
   });
   draw();
   const bounds = new google.maps.LatLngBounds(); ITEMS.forEach(i => bounds.extend(i.b.centroid)); map.fitBounds(bounds, 60);
+  } catch (e) { showError('지도를 그리는 중 문제가 생겼어요: ' + (e && e.message || e) + ' — 이 문구를 캡처해서 Claude에게 보내 주세요.'); }
 }
 
 // ===================== 건물 외곽선 + 가격표 핀 =====================
