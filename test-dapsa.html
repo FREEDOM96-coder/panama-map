@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>푼타 파시피카 디지털 답사</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1626;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;min-width:0}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#sv{flex:0 0 38%;position:relative;background:#111;border-top:2px solid #ffffff33;display:none}
+#sv.on{display:block}
+@media (orientation:landscape){#app{flex-direction:row}#sv{flex:0 0 40%;border-top:0;border-left:2px solid #ffffff33}}
+#svpane{position:absolute;inset:0}
+#svmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;font-size:14px;line-height:1.5;color:#d6dee8;background:#111}
+#svmsg[hidden]{display:none}
+#svmsg input{width:min(320px,90%);padding:10px;border-radius:8px;border:1px solid #556;background:#1c2330;color:#fff;font-size:15px;-webkit-user-select:text;user-select:text}
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:linear-gradient(#0b1626ee,#0b162600);pointer-events:none}
+#top>*{pointer-events:auto}
+h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.3px;text-shadow:0 1px 3px #000}
+h1 small{font-size:11px;font-weight:600;opacity:.75;margin-left:6px}
+#status{font-size:12px;opacity:.9;margin:2px 0 6px;text-shadow:0 1px 3px #000}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:7px 12px;background:#ffffffe6;color:#0b1626;cursor:pointer}
+button.on{background:#c8102e;color:#fff}
+button.ghost{background:#0b1626cc;color:#fff;border:1px solid #ffffff55}
+#floorRow{margin-top:6px;font-size:13px;font-weight:700;text-shadow:0 1px 3px #000}
+#floorRow input{width:min(220px,48vw);vertical-align:middle}
+#joy{position:absolute;left:18px;bottom:calc(env(safe-area-inset-bottom) + 34px);width:120px;height:120px;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66;touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffffcc;pointer-events:none}
+#run{position:absolute;left:150px;bottom:calc(env(safe-area-inset-bottom) + 40px)}
+.panel{position:absolute;right:10px;top:118px;width:min(330px,calc(100% - 20px));max-height:calc(100% - 200px);overflow:auto;background:#0b1626f2;border:1px solid #ffffff33;border-radius:14px;padding:14px;font-size:13px;line-height:1.5;box-shadow:0 6px 24px #0008}
+.panel[hidden]{display:none}
+.panel h2{margin:0 0 4px;font-size:17px}
+.panel .src{font-size:11px;opacity:.7}
+.panel .big{font-size:22px;font-weight:800;margin:6px 0 2px}
+.panel .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.est{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#8a8f96;color:#fff;margin-left:4px}
+.ok{background:#2f7d4f}
+table{border-collapse:collapse;width:100%;margin-top:6px;font-size:12px}
+td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
+#legend{position:absolute;right:8px;bottom:calc(env(safe-area-inset-bottom) + 22px);font-size:11px;background:#0b1626cc;border-radius:8px;padding:6px 8px;line-height:1.6;pointer-events:none}
+#legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#attr{position:absolute;left:0;right:0;bottom:0;padding:3px 8px calc(env(safe-area-inset-bottom) + 3px);font-size:10px;background:#0b1626cc;color:#cfd8e3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#attr a{color:#9fc4ff}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;background:#0b1626;font-size:15px;line-height:1.6}
+#load[hidden]{display:none}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 170px);transform:translateX(-50%);background:#000a;padding:8px 12px;border-radius:10px;font-size:12px;text-align:center;pointer-events:none;width:max-content;max-width:90%}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="top">
+      <h1>푼타 파시피카 디지털 답사<small>시험판 v1</small></h1>
+      <div id="status">준비 중…</div>
+      <div class="row">
+        <button id="bWalk">걷기</button>
+        <button id="bDrone" class="on">드론</button>
+        <button id="bSv" class="ghost">거리뷰 켜기</button>
+        <button id="bBand" class="ghost">구간 시세</button>
+        <button id="bSave" class="ghost" hidden>자료 파일 저장</button>
+      </div>
+      <div id="floorRow" hidden>눈높이 <span id="fl">0층 (길)</span> <input id="floor" type="range" min="0" max="75" value="0"></div>
+    </div>
+    <div id="joy"><div id="knob"></div></div>
+    <button id="run" class="ghost">빠르게</button>
+    <div id="hint">왼쪽 아래 원으로 이동 · 화면을 끌어서 둘러보기 · 건물을 누르면 정보</div>
+    <div id="card" class="panel" hidden></div>
+    <div id="bandp" class="panel" hidden></div>
+    <div id="legend"><i style="background:#e6e3dc"></i>높이 확인<br><i style="background:#80878f"></i>높이 추정<br><i style="background:#ffd23a"></i>선택한 건물</div>
+    <div id="attr">건물·지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> (ODbL) · 일부 타워 높이: scraperbase.com · 거리뷰 © Google</div>
+    <div id="load"><div id="loadMsg">건물 자료를 불러오는 중…</div><button id="retry" hidden>다시 시도</button></div>
+  </div>
+  <div id="sv"><div id="svpane"></div><div id="svmsg">거리뷰 준비 중…</div></div>
+</div>
+<script>
+'use strict';
+// ---------- 기본 설정 ----------
+const BBOX={s:8.9695,w:-79.5195,n:8.9830,e:-79.5020};
+const LAT0=8.9762,LON0=-79.5105;
+const KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574;
+const toXZ=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
+const toLL=(x,z)=>({lat:LAT0-z/KZ,lng:LON0+x/KX});
+const DATA_FILE='punta-buildings.json',CACHE_KEY='panama-dapsa-osm-v1',KEY_STORE='panama-invest-map-key';
+const MIRRORS=['https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const BB=`${BBOX.s},${BBOX.w},${BBOX.n},${BBOX.e}`;
+const QUERY=`[out:json][timeout:60];(way["building"](${BB});relation["building"](${BB}););out tags geom;`;
+const FLOOR_M=3.2;
+// 공개 고층건물 DB(scraperbase.com) 기준 높이[m]·층수 — OSM 건물번호로 연결
+const H_ID={146820920:[170,53],385055673:[158,47],384903888:[168,48],146823163:[225,68],384903889:[169,45],146823169:[179,47],146823158:[179,47],384903890:[185,48],384903892:[192,47],886544488:[284,70],336197255:[266,67],366748212:[230,63]};
+// 같은 DB의 좌표로 연결 (OSM에 이름·높이가 없는 타워)
+const H_PT=[[8.976188,-79.508519,210,61,'Torre Aqualina'],[8.974783,-79.506848,209,58,'Oasis on the Bay'],[8.974826,-79.507912,198,56,'Torre Aquamare'],[8.980623,-79.50695,163,48,'Oceanaire'],[8.979706,-79.507679,153,45,'Blue Bahia Tower'],[8.979381,-79.506931,164,54,'Punta Pacifica Torre 400'],[8.981324,-79.508778,166,42,'Mystic Point Torre 100'],[8.981206,-79.50924,166,42,'Mystic Point Torre 200'],[8.980932,-79.509773,207,53,'Oceanía Business Plaza 1'],[8.980272,-79.509854,167,47,'Oceanía Business Plaza 2'],[8.973176,-79.515322,172,48,'Torre Mirage'],[8.973929,-79.51484,163,48,'D1 Tower']];
+const BANDS={"s1":{"label":"매매 $20만~30만","n":10,"price":265000,"ppm":1812,"area":126},"s2":{"label":"매매 $30만~50만","n":10,"price":400000,"ppm":2029,"area":187},"s3":{"label":"매매 $50만~60만","n":8,"price":550000,"ppm":2083,"area":264},"r1":{"label":"월세 $2천~3천","n":8,"price":2350,"ppm":13.8,"area":165},"r2":{"label":"월세 $3천~4천","n":4,"price":3500,"ppm":13.7,"area":265}};
+const TYPE_KO={apartments:'아파트',residential:'주거',hotel:'호텔',office:'오피스',commercial:'상업',retail:'상가',yes:'건물',house:'주택',hospital:'병원',school:'학교',church:'교회',garage:'주차',parking:'주차',industrial:'산업'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=t=>{$('status').textContent=t};
+window.addEventListener('error',e=>status('오류: '+(e.message||e)));
+
+// ---------- 자료 불러오기 ----------
+function compactFromOverpass(j){
+  const out=[],r6=v=>Math.round(v*1e6)/1e6;
+  for(const el of j.elements||[]){
+    const t=el.tags||{};let rings=[];
+    if(el.type==='way'&&el.geometry)rings=[el.geometry];
+    else if(el.type==='relation'&&el.members)rings=el.members.filter(m=>m.role==='outer'&&m.geometry).map(m=>m.geometry);
+    rings=rings.map(g=>g.filter(p=>p).map(p=>[r6(p.lat),r6(p.lon)])).filter(g=>g.length>=3);
+    if(!rings.length)continue;
+    const lv=parseFloat(t['building:levels']),h=parseFloat(String(t.height||'').replace(',','.'));
+    out.push([el.id,t.name||'',isFinite(lv)?lv:null,isFinite(h)?h:null,t.building||'yes',rings]);
+  }
+  return {v:1,src:'© OpenStreetMap contributors (ODbL)',made:(j.osm3s&&j.osm3s.timestamp_osm_base)||new Date().toISOString(),bbox:BBOX,b:out};
+}
+function fetchTO(url,opt,ms){let t;return Promise.race([fetch(url,opt),new Promise((_,no)=>{t=setTimeout(()=>no(Object.assign(new Error('시간 초과'),{name:'AbortError'})),ms)})]).finally(()=>clearTimeout(t))}
+async function loadData(){
+  try{const r=await fetchTO(DATA_FILE,{cache:'no-cache'},8000);if(r.ok){const j=await r.json();if(j&&j.v===1&&j.b&&j.b.length)return{d:j,src:'file'}}}catch(e){}
+  try{const c=localStorage.getItem(CACHE_KEY);if(c){const j=JSON.parse(c);if(j&&j.v===1&&j.b&&j.b.length)return{d:j,src:'cache'}}}catch(e){}
+  let last='';
+  for(const [i,u] of MIRRORS.entries()){
+    $('loadMsg').textContent=`오픈스트리트맵에서 건물 자료를 받는 중… (서버 ${i+1}/${MIRRORS.length})`;
+    try{
+      const r=await fetchTO(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(QUERY)},40000);
+      if(!r.ok){last='HTTP '+r.status;continue}
+      const j=compactFromOverpass(await r.json());
+      if(!j.b.length){last='빈 응답';continue}
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify(j))}catch(e){}
+      return{d:j,src:'osm'};
+    }catch(e){last=e.name==='AbortError'?'시간 초과':(e.message||String(e))}
+  }
+  throw new Error('지도 자료 서버 '+MIRRORS.length+'곳이 모두 응답하지 않았어요'+(last?' ('+last+')':''));
+}
+
+// ---------- 도형 계산 ----------
+function area2(p){let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1]}return a}
+function inPoly(x,z,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function inTri(px,pz,a,b,c){const d1=(px-b[0])*(a[1]-b[1])-(a[0]-b[0])*(pz-b[1]),d2=(px-c[0])*(b[1]-c[1])-(b[0]-c[0])*(pz-c[1]),d3=(px-a[0])*(c[1]-a[1])-(c[0]-a[0])*(pz-a[1]);const n=d1<0||d2<0||d3<0,p=d1>0||d2>0||d3>0;return!(n&&p)}
+function triangulate(p){ // p는 area2>0 방향
+  const idx=p.map((_,i)=>i),tris=[];let guard=0;
+  while(idx.length>3&&guard++<5000){
+    let cut=false;
+    for(let k=0;k<idx.length;k++){
+      const ia=idx[(k+idx.length-1)%idx.length],ib=idx[k],ic=idx[(k+1)%idx.length],a=p[ia],b=p[ib],c=p[ic];
+      if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=1e-9)continue;
+      let ok=true;for(const j of idx){if(j===ia||j===ib||j===ic)continue;if(inTri(p[j][0],p[j][1],a,b,c)){ok=false;break}}
+      if(!ok)continue;tris.push(ia,ib,ic);idx.splice(k,1);cut=true;break;
+    }
+    if(!cut)break;
+  }
+  if(idx.length===3)tris.push(idx[0],idx[1],idx[2]);
+  else for(let k=1;k<idx.length-1;k++)tris.push(idx[0],idx[k],idx[k+1]);
+  return tris;
+}
+function estFloors(t,area){const tall=/apartments|residential|hotel|office/.test(t||'');if(tall&&area>400)return 20;if(tall)return 5;return 3}
+
+// ---------- 건물 모델 ----------
+let B=[],GRID=new Map(),GC=40;
+const gkey=(i,j)=>i+','+j;
+function buildModel(list){
+  B=[];GRID=new Map();
+  for(const [id,name,lv,h,t,rings] of list){
+    const rs=[];let area=0;
+    for(const g of rings){
+      let p=g.map(([la,lo])=>toXZ(la,lo));
+      if(p.length>3){const a=p[0],b=p[p.length-1];if(Math.abs(a[0]-b[0])<.01&&Math.abs(a[1]-b[1])<.01)p.pop()}
+      if(p.length<3)continue;
+      const a2=area2(p);if(a2<0)p.reverse();area+=Math.abs(a2)/2;rs.push(p);
+    }
+    if(!rs.length||area<4)continue;
+    const big=rs.reduce((m,r)=>r.length>m.length?r:m,rs[0]);
+    let cx=0,cz=0;big.forEach(q=>{cx+=q[0];cz+=q[1]});cx/=big.length;cz/=big.length;
+    let hm,fl,src;
+    if(h){hm=h;fl=lv||Math.round(h/3.4);src='OSM'}
+    else if(lv){fl=lv;hm=lv*FLOOR_M;src='OSM'}
+    else{fl=estFloors(t,area);hm=fl*FLOOR_M;src='est'}
+    if(H_ID[id]){[hm,fl]=H_ID[id];src='db'}
+    B.push({id,name,t,rings:rs,area,cx,cz,hm,fl,src});
+  }
+  B.forEach((b,i)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;b.rings.forEach(r=>r.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}));
+    for(let gi=Math.floor(x0/GC);gi<=Math.floor(x1/GC);gi++)for(let gj=Math.floor(z0/GC);gj<=Math.floor(z1/GC);gj++){const k=gkey(gi,gj);if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(i)}});
+  for(const [la,lo,hm,fl,nm] of H_PT){
+    const [x,z]=toXZ(la,lo);let best=-1;
+    for(const i of cell(x,z))if(B[i].rings.some(r=>inPoly(x,z,r))&&(best<0||B[i].area<B[best].area))best=i;
+    if(best<0){let bd=35;B.forEach((b,i)=>{const d=Math.hypot(b.cx-x,b.cz-z);if(d<bd){bd=d;best=i}})}
+    if(best<0)continue;const b=B[best];
+    const had=b.src==='db';
+    if(had&&b.hm>=hm){b.dbName=b.dbName?(b.dbName.includes(nm)?b.dbName:b.dbName+' / '+nm):nm;continue}
+    b.dbName=had&&b.dbName?b.dbName+' / '+nm:nm;b.hm=hm;b.fl=fl;b.src='db';
+  }
+}
+const cell=(x,z)=>GRID.get(gkey(Math.floor(x/GC),Math.floor(z/GC)))||[];
+function buildingAt(x,z){for(const i of cell(x,z))if(B[i].rings.some(r=>inPoly(x,z,r)))return i;return -1}
+
+// ---------- WebGL ----------
+const cv=$('gl');
+const gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:false});
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const a={},u={},na=gl.getProgramParameter(p,gl.ACTIVE_ATTRIBUTES),nu=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
+  for(let i=0;i<na;i++){const n=gl.getActiveAttrib(p,i).name;a[n]=gl.getAttribLocation(p,n)}for(let i=0;i<nu;i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,a,u}}
+const HP='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+const VS_B=`attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute float aId;uniform mat4 uM;uniform vec3 uEye;
+varying vec3 vCol;varying vec3 vNor;varying float vY;varying float vD;varying float vId;
+void main(){vCol=aCol;vNor=aNor;vY=aPos.y;vId=aId;vD=distance(aPos,uEye);gl_Position=uM*vec4(aPos,1.0);}`;
+const FS_B=HP+`varying vec3 vCol;varying vec3 vNor;varying float vY;varying float vD;varying float vId;uniform float uSel;uniform float uHide;uniform vec3 uFog;uniform vec3 uL;
+void main(){if(abs(vId-uHide)<0.5)discard;vec3 n=normalize(vNor);float l=0.58+0.42*max(dot(n,uL),0.0)+0.12*max(dot(n,vec3(-0.55,0.3,0.6)),0.0);vec3 c=vCol*l;
+if(abs(n.y)<0.5){if(fract(vY/3.2)<0.12)c*=1.0-0.2*clamp(1.0-vD/450.0,0.0,1.0);c*=0.85+0.15*clamp(vY/25.0,0.0,1.0);}
+if(abs(vId-uSel)<0.5)c=mix(c,vec3(1.0,0.82,0.23),0.6);
+gl_FragColor=vec4(mix(c,uFog,clamp((vD-500.0)/2600.0,0.0,0.75)),1.0);}`;
+const FS_P=HP+`varying vec3 vCol;varying vec3 vNor;varying float vY;varying float vD;varying float vId;uniform float uHide;
+void main(){if(abs(vId-uHide)<0.5)discard;float id=vId+1.0;gl_FragColor=vec4(mod(id,256.0)/255.0,mod(floor(id/256.0),256.0)/255.0,floor(id/65536.0)/255.0,1.0);}`;
+const VS_T=`attribute vec3 aPos;attribute vec2 aUV;uniform mat4 uM;uniform vec3 uEye;varying vec2 vUV;varying float vD;void main(){vUV=aUV;vD=distance(aPos,uEye);gl_Position=uM*vec4(aPos,1.0);}`;
+const FS_T=HP+`varying vec2 vUV;varying float vD;uniform sampler2D uTex;uniform vec3 uFog;void main(){vec3 c=texture2D(uTex,vUV).rgb;gl_FragColor=vec4(mix(c,uFog,clamp((vD-500.0)/2600.0,0.0,0.8)),1.0);}`;
+let PB,PP,PT,bBuf=null,bCount=0,tiles=[],baseTile=null,fbo=null;
+const FOG=[0.70,0.80,0.90];
+function initGL(){
+  if(!gl)throw new Error('이 기기에서 3D(WebGL)를 켤 수 없어요');
+  PB=prog(VS_B,FS_B);PP=prog(VS_B,FS_P);PT=prog(VS_T,FS_T);
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(...FOG,1);
+}
+function colorFor(b){
+  if(b.src==='est')return[.50,.53,.57];
+  if(/office|commercial/.test(b.t))return[.66,.77,.88];
+  if(/hotel/.test(b.t))return[.90,.82,.72];
+  return[.90,.89,.86];
+}
+function buildMesh(){
+  const v=[];
+  B.forEach((b,i)=>{
+    const c=colorFor(b),rc=c.map(x=>Math.min(1,x*1.06)),H=b.hm;
+    const P=(x,y,z,nx,ny,nz,cc)=>v.push(x,y,z,nx,ny,nz,cc[0],cc[1],cc[2],i);
+    for(const r of b.rings){
+      for(let k=0;k<r.length;k++){
+        const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
+        P(a[0],0,a[1],nx,0,nz,c);P(q[0],0,q[1],nx,0,nz,c);P(q[0],H,q[1],nx,0,nz,c);
+        P(a[0],0,a[1],nx,0,nz,c);P(q[0],H,q[1],nx,0,nz,c);P(a[0],H,a[1],nx,0,nz,c);
+      }
+      const t=triangulate(r);for(const k of t)P(r[k][0],H,r[k][1],0,1,0,rc);
+    }
+  });
+  bCount=v.length/10;bBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+}
+function solidTex(r,g,b){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([r,g,b,255]));return t}
+function quadBuf(c,y){ // c: NW,NE,SE,SW [x,z]
+  const d=[c[0][0],y,c[0][1],0,0,c[1][0],y,c[1][1],1,0,c[2][0],y,c[2][1],1,1,c[0][0],y,c[0][1],0,0,c[2][0],y,c[2][1],1,1,c[3][0],y,c[3][1],0,1];
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return b}
+const lon2tx=(lon,z)=>(lon+180)/360*2**z,lat2ty=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+const tx2lon=(x,z)=>x/2**z*360-180,ty2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
+function initGround(){
+  baseTile={buf:quadBuf([[-4000,-4000],[4000,-4000],[4000,4000],[-4000,4000]],-0.3),tex:solidTex(128,134,140)};
+  const Z=17,x0=Math.floor(lon2tx(BBOX.w,Z))-1,x1=Math.floor(lon2tx(BBOX.e,Z))+1,y0=Math.floor(lat2ty(BBOX.n,Z))-1,y1=Math.floor(lat2ty(BBOX.s,Z))+1;
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+    const w=tx2lon(x,Z),e=tx2lon(x+1,Z),n=ty2lat(y,Z),s=ty2lat(y+1,Z);
+    const tile={buf:quadBuf([toXZ(n,w),toXZ(n,e),toXZ(s,e),toXZ(s,w)],0),tex:null};tiles.push(tile);
+    const img=new Image();img.crossOrigin='anonymous';
+    img.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);tile.tex=t;dirty=true};
+    img.onerror=()=>{tile.fail=true};
+    img.src=`https://tile.openstreetmap.org/${Z}/${x}/${y}.png`;
+  }
+}
+
+// ---------- 행렬 ----------
+function persp(fy,a,n,f){const t=1/Math.tan(fy/2);return[t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function look(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z);z=z.map(v=>v/l);let x=[u[1]*z[2]-u[2]*z[1],u[2]*z[0]-u[0]*z[2],u[0]*z[1]-u[1]*z[0]];l=Math.hypot(...x)||1;x=x.map(v=>v/l);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+  return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]}
+function mul(a,b){const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[i+4*k]*b[k+4*j];o[i+4*j]=s}return o}
+
+// ---------- 카메라 상태 ----------
+const S={mode:'drone',px:0,pz:0,yaw:Math.PI*0.75,pitch:0,floor:0,tx:0,tz:0,dist:950,dyaw:0.45,dpitch:0.55,sel:-1,hide:-1,run:false};
+let dirty=true,jx=0,jy=0;const keys={};
+function eye(){
+  if(S.mode==='walk')return[S.px,1.7+S.floor*FLOOR_M,S.pz];
+  const cp=Math.cos(S.dpitch);return[S.tx-Math.sin(S.dyaw)*cp*S.dist,Math.sin(S.dpitch)*S.dist,S.tz+Math.cos(S.dyaw)*cp*S.dist];
+}
+function target(){
+  if(S.mode==='walk'){const e=eye(),cp=Math.cos(S.pitch);return[e[0]+Math.sin(S.yaw)*cp,e[1]+Math.sin(S.pitch),e[2]-Math.cos(S.yaw)*cp]}
+  return[S.tx,0,S.tz];
+}
+let MVP=null;
+function matrices(){const w=cv.width,h=cv.height,e=eye();const P=S.mode==='walk'?persp(1.05,w/h,0.4,5000):persp(0.9,w/h,3,9000);MVP=mul(P,look(e,target(),[0,1,0]));return e}
+function offA(){for(let i=0;i<8;i++)gl.disableVertexAttribArray(i)}
+function bindB(p){offA();gl.bindBuffer(gl.ARRAY_BUFFER,bBuf);const st=40,A=p.a;
+  gl.enableVertexAttribArray(A.aPos);gl.vertexAttribPointer(A.aPos,3,gl.FLOAT,false,st,0);
+  if(A.aNor>=0&&A.aNor!==undefined){gl.enableVertexAttribArray(A.aNor);gl.vertexAttribPointer(A.aNor,3,gl.FLOAT,false,st,12)}
+  if(A.aCol>=0&&A.aCol!==undefined){gl.enableVertexAttribArray(A.aCol);gl.vertexAttribPointer(A.aCol,3,gl.FLOAT,false,st,24)}
+  gl.enableVertexAttribArray(A.aId);gl.vertexAttribPointer(A.aId,1,gl.FLOAT,false,st,36)}
+function drawTile(t,e){offA();gl.bindBuffer(gl.ARRAY_BUFFER,t.buf);gl.enableVertexAttribArray(PT.a.aPos);gl.vertexAttribPointer(PT.a.aPos,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(PT.a.aUV);gl.vertexAttribPointer(PT.a.aUV,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,t.tex);gl.drawArrays(gl.TRIANGLES,0,6)}
+function render(){
+  const e=matrices();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uM,false,MVP);gl.uniform3fv(PT.u.uEye,e);gl.uniform3fv(PT.u.uFog,FOG);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(PT.u.uTex,0);
+  drawTile(baseTile,e);for(const t of tiles)if(t.tex)drawTile(t,e);
+  if(!bBuf)return;
+  gl.useProgram(PB.p);gl.uniformMatrix4fv(PB.u.uM,false,MVP);gl.uniform3fv(PB.u.uEye,e);gl.uniform3fv(PB.u.uFog,FOG);gl.uniform3fv(PB.u.uL,[0.45,0.75,0.48]);gl.uniform1f(PB.u.uSel,S.sel);gl.uniform1f(PB.u.uHide,S.hide);
+  bindB(PB);gl.drawArrays(gl.TRIANGLES,0,bCount);
+  offA();
+}
+function pick(cx,cy){
+  if(!bBuf)return -1;const w=cv.width,h=cv.height;
+  if(!fbo||fbo.w!==w||fbo.h!==h){if(fbo){gl.deleteFramebuffer(fbo.f);gl.deleteTexture(fbo.t);gl.deleteRenderbuffer(fbo.r)}
+    const f=gl.createFramebuffer(),t=gl.createTexture(),r=gl.createRenderbuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r);fbo={f,t,r,w,h}}
+  const e=matrices();gl.bindFramebuffer(gl.FRAMEBUFFER,fbo.f);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(PP.p);gl.uniformMatrix4fv(PP.u.uM,false,MVP);gl.uniform1f(PP.u.uHide,S.hide);if(PP.u.uEye)gl.uniform3fv(PP.u.uEye,e);bindB(PP);gl.drawArrays(gl.TRIANGLES,0,bCount);
+  const px=new Uint8Array(4),r=cv.getBoundingClientRect(),x=Math.round((cx-r.left)/r.width*w),y=Math.round(h-(cy-r.top)/r.height*h);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);offA();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(...FOG,1);dirty=true;
+  const id=px[0]+px[1]*256+px[2]*65536;return id>0?id-1:-1;
+}
+function resize(){const d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(cv.clientWidth*d)),h=Math.max(1,Math.round(cv.clientHeight*d));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}dirty=true}
+window.addEventListener('resize',resize);
+
+// ---------- 조작 ----------
+const ptr=new Map();let tap=null,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});tap=ptr.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null;if(ptr.size===2)pinch=pdist();$('hint').hidden=true});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size===1){if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap=null;turn(dx,dy)}else if(ptr.size===2){const d=pdist();if(pinch&&d)zoom(pinch/d);pinch=d}});
+function up(e){if(tap&&ptr.size===1&&performance.now()-tap.t<450)select(pick(e.clientX,e.clientY));ptr.delete(e.pointerId);tap=null;if(ptr.size<2)pinch=0}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);tap=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(1+e.deltaY*0.0012)},{passive:false});
+function pdist(){const a=[...ptr.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+function turn(dx,dy){if(S.mode==='walk'){S.yaw-=dx*0.0045;S.pitch=Math.max(-1.25,Math.min(1.25,S.pitch+dy*0.0045));svPov()}else{S.dyaw-=dx*0.005;S.dpitch=Math.max(0.12,Math.min(1.5,S.dpitch+dy*0.004))}dirty=true}
+function zoom(f){if(S.mode==='drone'){S.dist=Math.max(60,Math.min(3200,S.dist*f));dirty=true}}
+const joy=$('joy'),knob=$('knob');let jid=null;
+function jset(e){const r=joy.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/50,y=(e.clientY-r.top-r.height/2)/50;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;knob.style.transform=`translate(${x*40}px,${y*40}px)`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jset(e);$('hint').hidden=true});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jset(e)});
+const jend=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;knob.style.transform=''}};joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+$('run').onclick=()=>{S.run=!S.run;$('run').classList.toggle('on',S.run)};
+function inside(x,z){return buildingAt(x,z)>=0}
+function inArea(x,z){const [x0,z1]=toXZ(BBOX.s,BBOX.w),[x1,z0]=toXZ(BBOX.n,BBOX.e);return x>x0-200&&x<x1+200&&z>z0-200&&z<z1+200}
+function step(dt){
+  let ax=jx,ay=jy;if(keys.w||keys.arrowup)ay=-1;if(keys.s||keys.arrowdown)ay=1;if(keys.a||keys.arrowleft)ax=-1;if(keys.d||keys.arrowright)ax=1;
+  if(!ax&&!ay)return;
+  if(S.mode==='walk'){
+    const sp=(S.run?24:7)*dt,f=-ay,s=ax,mx=(Math.sin(S.yaw)*f+Math.cos(S.yaw)*s)*sp,mz=(-Math.cos(S.yaw)*f+Math.sin(S.yaw)*s)*sp,fly=S.floor>0;
+    const nx=S.px+mx,nz=S.pz+mz;
+    if(inArea(nx,S.pz)&&(fly||!inside(nx,S.pz)))S.px=nx;
+    if(inArea(S.px,nz)&&(fly||!inside(S.px,nz)))S.pz=nz;
+    updHide();svSync(false);
+  }else{const sp=S.dist*0.7*dt*(S.run?3:1);S.tx+=(Math.sin(S.dyaw)*-ay+Math.cos(S.dyaw)*ax)*sp;S.tz+=(Math.cos(S.dyaw)*ay+Math.sin(S.dyaw)*ax)*sp}
+  dirty=true;
+}
+function updHide(){S.hide=(S.mode==='walk'&&S.floor>0)?buildingAt(S.px,S.pz):-1}
+let lastT=performance.now();
+function loop(t){const dt=Math.min(0.1,(t-lastT)/1000);lastT=t;step(dt);if(dirty&&PB){dirty=false;render()}requestAnimationFrame(loop)}
+
+// ---------- 모드 ----------
+function setMode(m){
+  if(m===S.mode)return;
+  if(m==='walk'){S.px=S.tx;S.pz=S.tz;S.yaw=S.dyaw;S.pitch=0;freeSpot()}
+  else{S.tx=S.px;S.tz=S.pz;S.dyaw=S.yaw;S.dist=Math.max(S.dist,350);S.floor=0;$('floor').value=0;floorLbl()}
+  S.mode=m;$('bWalk').classList.toggle('on',m==='walk');$('bDrone').classList.toggle('on',m==='drone');$('floorRow').hidden=m!=='walk';updHide();svSync(true);dirty=true;
+}
+$('bWalk').onclick=()=>setMode('walk');$('bDrone').onclick=()=>setMode('drone');
+function freeSpot(){if(S.floor>0||!inside(S.px,S.pz))return;for(let r=4;r<200;r+=4)for(let a=0;a<16;a++){const x=S.px+Math.cos(a/16*6.283)*r,z=S.pz+Math.sin(a/16*6.283)*r;if(!inside(x,z)){S.px=x;S.pz=z;return}}}
+function floorLbl(){$('fl').textContent=S.floor?S.floor+'층 (약 '+Math.round(1.7+S.floor*FLOOR_M)+'m)':'0층 (길)'}
+$('floor').oninput=e=>{S.floor=+e.target.value;floorLbl();if(S.floor===0)freeSpot();updHide();dirty=true};
+
+// ---------- 건물 카드 ----------
+function select(i){
+  S.sel=i;dirty=true;$('bandp').hidden=true;const c=$('card');
+  if(i<0){c.hidden=true;return}
+  const b=B[i],nm=b.name||b.dbName||'이름 없는 건물',sub=b.name&&b.dbName&&b.dbName!==b.name?`<div class="src">고층건물 DB 이름: ${esc(b.dbName)}</div>`:'';
+  const tag=b.src==='est'?'<span class="est">높이 추정</span>':'<span class="est ok">높이 확인</span>';
+  const srcTxt=b.src==='db'?'공개 고층건물 DB (scraperbase.com)':b.src==='OSM'?'오픈스트리트맵 등록값':'건물 종류·면적으로 추정한 값이에요. 실제와 다를 수 있어요.';
+  c.innerHTML=`<h2>${esc(nm)}</h2>${sub}<div class="big">${b.fl}층 · 약 ${Math.round(b.hm)}m ${tag}</div>
+  <div>종류: ${esc(TYPE_KO[b.t]||b.t)} · 바닥면적 약 ${Math.round(b.area).toLocaleString()}㎡</div><div class="src">높이 출처: ${srcTxt}</div>
+  <div class="btns"><button id="cView">${Math.max(1,Math.round(b.fl*0.6))}층에서 바라보기</button><button id="cGo" class="ghost">건물 앞 길로 가기</button><button id="cBand" class="ghost">구간 시세</button><button id="cX" class="ghost">닫기</button></div>`;
+  c.hidden=false;
+  $('cX').onclick=()=>select(-1);$('cBand').onclick=showBands;
+  $('cView').onclick=()=>{const f=Math.max(1,Math.round(b.fl*0.6));if(S.mode!=='walk')setMode('walk');S.px=b.cx;S.pz=b.cz;if(buildingAt(S.px,S.pz)!==i){const r=b.rings[0];S.px=(r[0][0]*0.9+b.cx*0.1);S.pz=(r[0][1]*0.9+b.cz*0.1)}
+    S.floor=f;$('floor').value=f;floorLbl();S.hide=i;S.pitch=-0.15;c.hidden=true;S.sel=-1;svSync(true);dirty=true;status(`${nm} ${f}층 높이에서 보고 있어요 (이 건물은 투명하게 처리). 화면을 끌어서 둘러보세요.`)};
+  $('cGo').onclick=()=>{let best=null;for(let a=0;a<24;a++){const ang=a/24*6.283;for(let r=5;r<300;r+=3){const x=b.cx+Math.cos(ang)*r,z=b.cz+Math.sin(ang)*r;if(!inside(x,z)){const x2=x+Math.cos(ang)*6,z2=z+Math.sin(ang)*6;if(!inside(x2,z2)&&(!best||r<best.r))best={r,x:x2,z:z2};break}}}
+    if(!best)return;if(S.mode!=='walk')setMode('walk');S.floor=0;$('floor').value=0;floorLbl();S.px=best.x;S.pz=best.z;S.yaw=Math.atan2(b.cx-best.x,-(b.cz-best.z));S.pitch=0.35;S.hide=-1;c.hidden=true;svSync(true);dirty=true};
+}
+function showBands(){
+  $('card').hidden=true;const p=$('bandp');
+  const rows=Object.values(BANDS).map(v=>`<tr><td>${v.label}</td><td>${v.n}건</td><td>${v.price>=10000?'$'+Math.round(v.price/1000)+'k':'$'+v.price.toLocaleString()}</td><td>$${v.ppm.toLocaleString()}</td><td>${v.area}㎡</td></tr>`).join('');
+  p.innerHTML=`<h2>푼타 파시피카 구간 시세</h2><div class="src">아파트 호가 중간값 · Encuentra24 2026년 하반기 게시분 · 구간당 표본 4~10건이라 참고용</div>
+  <table><tr><th>구간</th><th>표본</th><th>중간가</th><th>㎡당</th><th>면적</th></tr>${rows}</table><div class="btns"><button id="bX" class="ghost">닫기</button></div>`;
+  p.hidden=false;$('bX').onclick=()=>{p.hidden=true};
+}
+$('bBand').onclick=()=>{const p=$('bandp');if(!p.hidden){p.hidden=true;return}showBands()};
+
+// ---------- 거리뷰 ----------
+let svOn=false,G=null,gLoading=null,pano=null,lastSV=null,svT=0,povT=0;
+const getKey=()=>{try{return localStorage.getItem(KEY_STORE)}catch(e){return null}};
+const setKey=k=>{try{k?localStorage.setItem(KEY_STORE,k):localStorage.removeItem(KEY_STORE)}catch(e){}};
+function svMsg(html){const m=$('svmsg');if(html==null){m.hidden=true;return}m.innerHTML=html;m.hidden=false}
+window.gm_authFailure=()=>{setKey(null);G=null;gLoading=null;pano=null;keyForm('API 키가 거부됐어요. 키와 구글 콘솔의 웹사이트 제한('+esc(location.origin)+'/*)을 확인해 주세요.')};
+function keyForm(why){svMsg(`<div>${why||'거리뷰를 보려면 구글 지도 API 키가 필요해요. 이 기기에서 한 번만 넣으면 기억해요.'}</div><input id="kIn" type="password" placeholder="API 키 붙여넣기" autocomplete="off"><button id="kOk">저장하고 거리뷰 켜기</button>`);
+  $('kOk').onclick=()=>{const k=$('kIn').value.trim();if(!k)return;setKey(k);svStart()}}
+function loadG(key){
+  if(gLoading)return gLoading;
+  (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({key,v:'weekly',language:'ko'});
+  gLoading=google.maps.importLibrary('streetView').then(({StreetViewService,StreetViewPanorama})=>{G={svc:new StreetViewService(),StreetViewPanorama};return G});
+  return gLoading;
+}
+async function svStart(){
+  const k=getKey();if(!k){keyForm();return}
+  svMsg('구글 거리뷰를 불러오는 중…');
+  try{await loadG(k);lastSV=null;svSync(true)}catch(e){gLoading=null;svMsg('거리뷰를 불러오지 못했어요 ('+esc(e&&e.message||e)+')')}
+}
+$('bSv').onclick=()=>{svOn=!svOn;$('sv').classList.toggle('on',svOn);$('bSv').textContent=svOn?'거리뷰 끄기':'거리뷰 켜기';$('bSv').classList.toggle('on',svOn);setTimeout(resize,30);if(svOn)svStart()};
+function svPos(){return S.mode==='walk'?[S.px,S.pz]:[S.tx,S.tz]}
+function headingDeg(){const y=S.mode==='walk'?S.yaw:S.dyaw;return((y*180/Math.PI)%360+360)%360}
+function svSync(force){
+  if(!svOn||!G)return;const p=svPos();
+  if(!force&&lastSV&&Math.hypot(p[0]-lastSV[0],p[1]-lastSV[1])<15)return;
+  clearTimeout(svT);svT=setTimeout(async()=>{
+    const q=svPos();lastSV=q;const ll=toLL(q[0],q[1]);
+    try{
+      const {data}=await G.svc.getPanorama({location:ll,radius:60,source:google.maps.StreetViewSource.OUTDOOR,preference:google.maps.StreetViewPreference.NEAREST});
+      const pov={heading:headingDeg(),pitch:S.mode==='walk'?Math.max(-30,Math.min(40,S.pitch*57)):10};
+      if(!pano)pano=new G.StreetViewPanorama($('svpane'),{pano:data.location.pano,pov,zoom:0,addressControl:false,fullscreenControl:false,motionTracking:false,motionTrackingControl:false,linksControl:true,clickToGo:true});
+      else{pano.setPano(data.location.pano);pano.setPov(pov)}
+      svMsg(null);
+      const d=data.imageDate?` · 촬영 ${data.imageDate}`:'';status(`거리뷰: 3D 위치에서 가장 가까운 사진${d}`);
+    }catch(e){svMsg('이 근처 60m 안에는 거리뷰 사진이 없어요. 큰길 쪽으로 이동해 보세요.')}
+  },force?0:600);
+}
+function svPov(){if(!svOn||!pano)return;const n=performance.now();if(n-povT<120)return;povT=n;pano.setPov({heading:headingDeg(),pitch:Math.max(-30,Math.min(40,S.pitch*57))})}
+
+// ---------- 자료 파일 저장 ----------
+let DATA=null;
+$('bSave').onclick=()=>{if(!DATA)return;const blob=new Blob([JSON.stringify(DATA)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA_FILE;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  status('저장한 punta-buildings.json 파일을 깃허브 저장소에 이 페이지와 같은 위치로 올리면, 다음부터는 그 파일에서 바로 불러와요.')};
+
+// ---------- 시작 ----------
+async function start(){
+  try{initGL()}catch(e){$('loadMsg').textContent=e.message;return}
+  resize();initGround();requestAnimationFrame(loop);
+  $('retry').hidden=true;$('load').hidden=false;$('loadMsg').textContent='건물 자료를 불러오는 중…';
+  let res;try{res=await loadData()}catch(e){$('loadMsg').innerHTML='건물 자료를 받지 못했어요.<br><small>'+esc(e.message)+'</small>'+(/github\.io$/.test(location.hostname)||location.hostname==='localhost'?'<br>잠시 뒤 다시 시도해 주세요.':'<br><br><b>지금은 Claude 앱 미리보기 화면이에요.</b><br>미리보기에서는 외부 지도 서버 접속이 막혀 있어요.<br>깃허브에 올린 뒤 깃허브 주소로 열어 주세요.');$('retry').hidden=false;return}
+  DATA=res.d;buildModel(DATA.b);buildMesh();
+  const [sx,sz]=toXZ(8.9770,-79.5098);S.tx=sx;S.tz=sz;S.px=sx;S.pz=sz;
+  $('load').hidden=true;dirty=true;
+  const known=B.filter(b=>b.src!=='est').length,day=String(DATA.made||'').slice(0,10);
+  const srcKo={file:'저장된 자료 파일',cache:'이 기기에 임시 저장된 자료',osm:'오픈스트리트맵 실시간'}[res.src];
+  status(`건물 ${B.length}동 (높이 확인 ${known}동) · ${srcKo} · 지도 기준일 ${day}`);
+  $('bSave').hidden=res.src==='file';
+  window.DAPSA={S,B,src:res.src,project:(la,lo,h)=>{const [x,z]=toXZ(la,lo);matrices();const v=[x,h||0,z,1],o=[0,0,0,0];for(let i=0;i<4;i++)for(let k=0;k<4;k++)o[i]+=MVP[i+4*k]*v[k];const r=cv.getBoundingClientRect();return{x:r.left+(o[0]/o[3]*.5+.5)*r.width,y:r.top+(1-(o[1]/o[3]*.5+.5))*r.height}},select,setMode};
+}
+$('retry').onclick=start;
+start();
+</script>
+</body>
+</html>
