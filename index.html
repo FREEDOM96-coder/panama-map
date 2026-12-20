@@ -92,12 +92,13 @@ details ul{margin:4px 0;padding-left:18px}.fine{color:var(--mute);font-size:12px
   </form>
 </div>
 
+<div id="status" role="status" style="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:12;background:#fff;color:#111;border-radius:12px;padding:10px 16px;font-size:15px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)"></div>
 <div id="err" role="alert"><h2>지도를 열지 못했어요</h2><p id="errMsg"></p><button id="errReset">키 다시 입력하기</button></div>
 
 <nav class="zones" id="zones" aria-label="구역 바로가기"></nav>
 <div class="legend" id="legend">
   <span><i style="background:var(--ok)"></i>적격</span><span><i style="background:var(--warn)"></i>조건부</span><span><i style="background:var(--grey)"></i>부적격</span>
-  <button id="resetKey">키 변경</button>
+  <button id="resetKey">키 변경</button><span style="color:var(--mute);font-size:12px">v3</span>
 </div>
 
 <aside class="card" id="card" role="dialog" aria-label="건물 투자 정보" aria-hidden="true">
@@ -162,7 +163,12 @@ const nearest = pos => ITEMS.map(it => ({ id: it.id, d: dist(pos, it.b.centroid)
 function bootGoogle(key) {
   (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({ key, v: 'weekly', language: 'ko' });
 }
-function showError(msg) { $('errMsg').textContent = msg; $('err').style.display = 'block'; }
+function showError(msg) { clearTimeout(watchdog); $('status').style.display = 'none'; $('errMsg').textContent = msg; $('err').style.display = 'block'; }
+let step = '', watchdog;
+function setStep(t) { step = t; const el = $('status'); el.textContent = t; el.style.display = t ? 'block' : 'none'; }
+// 어떤 오류든 까만 화면으로 끝나지 않고 화면에 보이게
+addEventListener('error', e => showError('페이지 오류: ' + (e.message || e) + ' (단계: ' + step + ')'));
+addEventListener('unhandledrejection', e => showError('처리되지 않은 오류: ' + ((e.reason && e.reason.message) || e.reason) + ' (단계: ' + step + ')'));
 // 키가 틀렸거나 주소 제한에 걸리면 구글이 이 함수를 부름
 window.gm_authFailure = () => showError('API 키가 거부됐어요. 키를 정확히 붙여넣었는지, 그리고 구글 콘솔의 키 "웹사이트 제한"에 지금 이 페이지 주소(' + location.origin + '/*)를 추가했는지 확인해 주세요.');
 
@@ -170,6 +176,9 @@ let map, Lib = {}, overlays = [], sel = null;
 
 async function start(key) {
   $('setup').style.display = 'none';
+  setStep('1/3 구글 지도 스크립트 불러오는 중…');
+  // 20초 안에 지도가 다 그려지지 않으면 어느 단계에서 멈췄는지 알려 줌
+  watchdog = setTimeout(() => showError('20초가 지나도 지도가 뜨지 않았어요. 멈춘 단계: "' + step + '". 이 화면을 캡처해서 Claude에게 보내 주세요.'), 20000);
   bootGoogle(key);
   try {
     // 구글 라이브러리는 "펼치기(...)"로 복사하면 내용이 빠질 수 있어서 필요한 것만 직접 꺼낸다
@@ -177,6 +186,7 @@ async function start(key) {
     const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
     const { StreetViewService, StreetViewPanorama } = await google.maps.importLibrary('streetView');
     Lib = { Map, Polygon, AdvancedMarkerElement, StreetViewService, StreetViewPanorama };
+    setStep('2/3 지도 만드는 중…');
   } catch (e) { return showError('구글 지도 스크립트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요. (' + (e && e.message || e) + ')'); }
   try {
   map = new Lib.Map($('map'), {
@@ -193,6 +203,8 @@ async function start(key) {
     sel = { kind: 'empty', pos, near: n.id, dm: n.d };
     draw(); render(); openCard();
   });
+  setStep('3/3 지도 그림 받는 중…');
+  google.maps.event.addListenerOnce(map, 'tilesloaded', () => { clearTimeout(watchdog); setStep(''); });
   draw();
   const bounds = new google.maps.LatLngBounds(); ITEMS.forEach(i => bounds.extend(i.b.centroid)); map.fitBounds(bounds, 60);
   } catch (e) { showError('지도를 그리는 중 문제가 생겼어요: ' + (e && e.message || e) + ' — 이 문구를 캡처해서 Claude에게 보내 주세요.'); }
