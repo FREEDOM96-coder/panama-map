@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v1.7</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v1.8</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -81,7 +81,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
         <button id="bSrc" class="ghost">건물: 오픈맵</button>
         <button id="bReal" class="ghost">화질: 실사풍</button>
       </div>
-      <div class="row" id="tRow" style="margin-top:6px"><span class="flbl">해 시각</span><input id="tSl" type="range" min="6" max="18.5" step="0.25" style="width:150px"><select id="tDay" class="ghost"><option value="today">오늘</option><option value="80">3월 21일 (춘분)</option><option value="172">6월 21일 (하지)</option><option value="266">9월 23일 (추분)</option><option value="355">12월 21일 (동지)</option></select><span id="tLbl" class="flbl" style="min-width:12em"></span></div>
+      <div class="row" id="tRow" style="margin-top:6px"><span class="flbl">해 시각</span><input id="tSl" type="range" min="5.5" max="20" step="0.25" style="width:150px"><select id="tDay" class="ghost"><option value="today">오늘</option><option value="80">3월 21일 (춘분)</option><option value="172">6월 21일 (하지)</option><option value="266">9월 23일 (추분)</option><option value="355">12월 21일 (동지)</option></select><span id="tLbl" class="flbl" style="min-width:12em"></span></div>
       <div class="row" id="fRow" style="margin-top:6px"><span class="flbl">섹터 시세</span><button class="ghost fb" data-f="new_sale">신축 매매</button><button class="ghost fb" data-f="new_rent">신축 임대</button><button class="ghost fb" data-f="old_sale">구축 매매</button><button class="ghost fb" data-f="old_rent">구축 임대</button>
         <button id="bSave" class="ghost" hidden>자료 파일 저장</button>
       </div>
@@ -265,10 +265,15 @@ const HP='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprec
 const VS_B=`attribute vec3 aPos;attribute vec3 aNor;attribute vec3 aCol;attribute float aId;attribute float aMat;uniform mat4 uM;uniform mat4 uSM;uniform vec3 uEye;
 varying vec3 vCol;varying vec3 vNor;varying float vY;varying float vD;varying float vId;varying vec3 vPos;varying float vMat;varying vec4 vSh;
 void main(){vCol=aCol;vNor=aNor;vY=aPos.y;vId=aId;vPos=aPos;vMat=aMat;vSh=uSM*vec4(aPos+aNor*0.5,1.0);vD=distance(aPos,uEye);gl_Position=uM*vec4(aPos,1.0);}`;
-const GL_COMMON=`uniform vec3 uL;uniform vec3 uSunK;uniform float uRoads;uniform sampler2D uShadow;uniform float uSmOn;uniform float uTexel;
+const GL_COMMON=`uniform vec3 uL;uniform vec3 uSunK;uniform float uRoads;uniform float uNight;uniform float uCloud;uniform sampler2D uShadow;uniform float uSmOn;uniform float uTexel;
 float hsh(float n){return fract(sin(n*12.9898)*43758.5453);}
-vec3 skyc(vec3 d){float t=clamp(d.y,0.0,1.0);vec3 hz=vec3(0.80,0.85,0.90),zen=vec3(0.26,0.47,0.80);vec3 c=mix(hz,zen,pow(t,0.55));
- if(d.y<0.0)c=mix(hz,vec3(0.50,0.52,0.52),clamp(-d.y*4.0,0.0,1.0));float s=max(dot(d,uL),0.0);c+=vec3(1.0,0.92,0.75)*(pow(s,600.0)*6.0+pow(s,12.0)*0.18);return c;}
+float cn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=hsh(i.x+i.y*57.0),b=hsh(i.x+1.0+i.y*57.0),c=hsh(i.x+(i.y+1.0)*57.0),d=hsh(i.x+1.0+(i.y+1.0)*57.0);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+vec3 skyc(vec3 d){float t=clamp(d.y,0.0,1.0);vec3 hz=vec3(0.80,0.85,0.90),zen=vec3(0.26,0.47,0.80);
+ hz=mix(hz,vec3(0.16,0.13,0.15),uNight);zen=mix(zen,vec3(0.015,0.03,0.07),uNight);vec3 c=mix(hz,zen,pow(t,0.55));
+ if(d.y<0.0)c=mix(hz,mix(vec3(0.50,0.52,0.52),vec3(0.05,0.05,0.06),uNight),clamp(-d.y*4.0,0.0,1.0));
+ if(uCloud>0.5&&d.y>0.02){vec2 q=d.xz/(d.y+0.08)*0.9+vec2(3.1,1.7);float cl=cn2(q)*0.55+cn2(q*2.1)*0.3+cn2(q*4.3)*0.15;
+  cl=smoothstep(0.52,0.78,cl)*smoothstep(0.02,0.18,d.y);vec3 cc=mix(vec3(0.97,0.97,0.98),vec3(0.20,0.18,0.20),uNight);c=mix(c,cc*(0.85+0.15*max(dot(d,uL),0.0)),cl*0.75);}
+ float s=max(dot(d,uL),0.0);c+=vec3(1.0,0.92,0.75)*(pow(s,600.0)*6.0+pow(s,12.0)*0.18)*(1.0-uNight);return c;}
 float unpk(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
 float shad(vec4 sh){if(uSmOn<0.5)return 1.0;vec3 p=sh.xyz/sh.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float s=0.0;
  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){s+=(unpk(texture2D(uShadow,p.xy+vec2(float(i),float(j))*uTexel))<p.z-0.0012)?0.0:1.0;}return s/9.0;}
@@ -298,10 +303,14 @@ k*=clamp(1.5-max(fwidth(u)/1.6,fwidth(v)/3.4)*5.0,0.0,1.0);
   float w=mid?step(0.18,ce.x)*step(ce.x,0.82)*step(0.28,ce.y)*step(ce.y,0.86)*step(3.0,v):step(0.3,ce.x)*step(ce.x,0.7)*step(0.3,ce.y)*step(ce.y,0.75);
   vec3 a=wall;float r=0.0;if(mid&&ce.y<0.08)a*=0.72;if(w>0.5){a=vec3(0.10,0.13,0.16);r=mid?0.7:0.4;}
   alb=mix(mix(wall,vec3(0.12,0.14,0.16),mid?0.35:0.2),a,k);refl=mix(mid?0.25:0.1,r,k);}}
-vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5);
-c=alb*(amb*0.85+uSunK*ndl*sh);vec3 gt=vMat<0.5?mix(vec3(0.45,0.62,0.74),vec3(0.55,0.66,0.60),h):vec3(0.8,0.85,0.9);
+vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5)*(1.0-0.88*uNight);
+c=alb*(amb*0.85+uSunK*ndl*sh);if(abs(n.y)<0.5)c*=mix(0.6,1.0,smoothstep(0.0,7.0,vY));vec3 gt=vMat<0.5?mix(vec3(0.45,0.62,0.74),vec3(0.55,0.66,0.60),h):vec3(0.8,0.85,0.9);
 if(refl>0.0){vec3 r=reflect(-V,n);float fr=0.04+0.96*pow(1.0-max(dot(n,V),0.0),5.0);fr=mix(0.28,1.0,fr)*refl;
- c=mix(c,skyc(r)*gt*(0.7+0.3*sh),clamp(fr,0.0,0.72));c+=vec3(1.0,0.95,0.85)*pow(max(dot(r,uL),0.0),250.0)*sh*3.0*refl;}
+ c=mix(c,skyc(r)*gt*(0.7+0.3*sh),clamp(fr,0.0,0.72));c+=vec3(1.0,0.95,0.85)*pow(max(dot(r,uL),0.0),250.0)*sh*3.0*refl*(1.0-uNight);}
+if(uNight>0.01&&abs(n.y)<0.5){vec3 t2=vec3(-n.z,0.0,n.x);float u2=dot(vPos,t2);float cw=vMat<0.5?1.6:(vMat<1.5?3.0:3.5),ch=vMat<0.5?3.4:3.2;
+  vec2 ce=vec2(fract(u2/cw),fract(vY/ch));float isw=vMat<0.5?step(ce.x,0.92)*step(ce.y,0.85):step(0.18,ce.x)*step(ce.x,0.82)*step(0.28,ce.y)*step(ce.y,0.86);
+  float on=step(0.62,hsh(floor(u2/cw)*13.1+floor(vY/ch)*71.7+vId*3.3))*step(3.0,vY);vec3 wc=mix(vec3(1.0,0.72,0.40),vec3(0.85,0.90,1.0),step(0.8,hsh(vId*7.7+floor(vY/ch))));
+  c+=wc*isw*on*uNight*mix(0.3,0.75,k);}
 if(abs(vId-uSel)<0.5)c=mix(c,vec3(1.0,0.82,0.23),0.55);
 float f=clamp((vD-700.0)/3200.0,0.0,0.7);c=mix(c,skyc(normalize(vec3(vPos.x-uEye.x,0.02,vPos.z-uEye.z))),f);
 gl_FragColor=vec4(tone(c),1.0);}`;
@@ -317,11 +326,11 @@ if(uReal<0.5){gl_FragColor=vec4(mix(t,uFog,clamp((vD-500.0)/2600.0,0.0,0.8)),1.0
 float sh=shad(vSh);float lum=dot(t,vec3(0.3,0.59,0.11));vec3 V=normalize(uEye-vPos);vec3 c;
 float wat=1.0-smoothstep(0.06,0.13,distance(t,vec3(0.667,0.827,0.875)));
 if(wat>0.5){vec2 q=vPos.xz;vec3 n=normalize(vec3(0.05*sin(q.x*0.09+q.y*0.05)+0.03*sin(q.x*0.31-q.y*0.23),1.0,0.05*cos(q.y*0.08-q.x*0.04)+0.03*cos(q.y*0.27+q.x*0.19)));
- vec3 r=reflect(-V,n);float fr=0.02+0.98*pow(1.0-max(dot(n,V),0.0),5.0);c=mix(vec3(0.03,0.13,0.17),skyc(r),clamp(fr*1.4,0.0,1.0));
- c+=vec3(1.0,0.93,0.8)*pow(max(dot(r,uL),0.0),400.0)*4.0*sh;}
+ vec3 r=reflect(-V,n);float fr=0.02+0.98*pow(1.0-max(dot(n,V),0.0),5.0);c=mix(vec3(0.03,0.13,0.17)*(1.0-0.88*uNight)+vec3(0.05,0.03,0.01)*uNight,skyc(r),clamp(fr*1.4,0.0,1.0));
+ c+=vec3(1.0,0.93,0.8)*pow(max(dot(r,uL),0.0),400.0)*4.0*sh*(1.0-uNight);}
 else{bool green=t.g>t.r+0.035&&t.g>t.b-0.02;bool road=lum>0.955||(t.r>0.93&&t.b<0.80&&lum>0.75);bool dark=lum<0.55;
- vec3 a=vec3(0.46,0.44,0.41);if(road||dark)a=uRoads>0.5?vec3(0.37,0.36,0.34):vec3(0.15,0.155,0.165);if(green)a=vec3(0.20,0.30,0.13);
- c=a*(vec3(0.30,0.34,0.40)+uSunK*max(uL.y,0.0)*sh);}
+ vec3 a=vec3(0.46,0.44,0.41)*(0.85+0.3*cn2(vPos.xz*0.08))*(0.92+0.16*cn2(vPos.xz*0.9));if(road||dark)a=uRoads>0.5?vec3(0.37,0.36,0.34):vec3(0.15,0.155,0.165);if(green)a=vec3(0.20,0.30,0.13);
+ c=a*(vec3(0.30,0.34,0.40)*(1.0-0.88*uNight)+uSunK*max(uL.y,0.0)*sh)+a*vec3(1.0,0.62,0.30)*0.10*uNight;}
 float f=clamp((vD-700.0)/3200.0,0.0,0.75);c=mix(c,skyc(normalize(vec3(vPos.x-uEye.x,0.02,vPos.z-uEye.z))),f);
 gl_FragColor=vec4(tone(c),1.0);}`;
 const VS_SKY=`attribute vec2 aQ;varying vec2 vQ;void main(){vQ=aQ;gl_Position=vec4(aQ,0.999,1.0);}`;
@@ -357,8 +366,8 @@ g*=clamp(0.06/(fwidth(vUV.x)+1e-4),0.0,1.0);
  if(uReal<0.5){float l=0.58+0.42*max(dot(n,uL),0.0);gl_FragColor=vec4(mix(alb*l,uFog,clamp((vD-500.0)/2600.0,0.0,0.75)),1.0);return;}
  vec3 V=normalize(uEye-vPos);float sh=shad(vSh);float ndl=max(dot(n,uL),0.0);
  if((kd>3.5&&kd<4.5)||kd>8.5)ndl=max(dot(n,uL)*0.6+0.4,0.0);
- vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5);
- vec3 c=alb*(amb*0.85+uSunK*ndl*sh);
+ vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5)*(1.0-0.88*uNight);
+ vec3 c=alb*(amb*0.85+uSunK*ndl*sh);if(kd<2.5)c+=alb*vec3(1.0,0.62,0.30)*1.6*uNight+vec3(0.05,0.03,0.012)*uNight*step(kd,1.5);
  if(refl>0.0){vec3 r=reflect(-V,n);float fr=0.04+0.96*pow(1.0-max(dot(n,V),0.0),5.0);c=mix(c,skyc(r)*(0.6+0.4*sh),clamp(mix(0.15,1.0,fr)*refl,0.0,0.8));c+=uSunK*pow(max(dot(r,uL),0.0),200.0)*sh*refl;}
  float f=clamp((vD-700.0)/3200.0,0.0,0.7);c=mix(c,skyc(normalize(vec3(vPos.x-uEye.x,0.02,vPos.z-uEye.z))),f);
  gl_FragColor=vec4(tone(c),1.0);}`;
@@ -558,14 +567,14 @@ function inv4(m){const a=m,o=new Array(16);
   o[11]=-a[0]*a[5]*a[11]+a[0]*a[7]*a[9]+a[4]*a[1]*a[11]-a[4]*a[3]*a[9]-a[8]*a[1]*a[7]+a[8]*a[3]*a[5];
   o[15]=a[0]*a[5]*a[10]-a[0]*a[6]*a[9]-a[4]*a[1]*a[10]+a[4]*a[2]*a[9]+a[8]*a[1]*a[6]-a[8]*a[2]*a[5];
   const d=a[0]*o[0]+a[1]*o[4]+a[2]*o[8]+a[3]*o[12];if(!d)return o;for(let i=0;i<16;i++)o[i]/=d;return o}
-let SUN=[0.45,0.75,0.48],SUNK=[1.55,1.44,1.27];
+let SUN=[0.45,0.75,0.48],SUNK=[1.55,1.44,1.27],NIGHT=0;
 const _d0=new Date(),TOD={doy:Math.floor((Date.UTC(_d0.getFullYear(),_d0.getMonth(),_d0.getDate())-Date.UTC(_d0.getFullYear(),0,0))/864e5),h:9.5};
 function setSun(){ // 파나마시티 위도·경도 기준 해 위치 (파나마 표준시 UTC-5, 서머타임 없음)
   const phi=LAT0*Math.PI/180,dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+TOD.doy)/365),Bq=2*Math.PI*(TOD.doy-81)/364;
   const eot=9.87*Math.sin(2*Bq)-7.53*Math.cos(Bq)-1.5*Math.sin(Bq),solar=TOD.h+((LON0+75)*4+eot)/60,H=(solar-12)*15*Math.PI/180;
   const E=-Math.cos(dec)*Math.sin(H),N=Math.sin(dec)*Math.cos(phi)-Math.cos(dec)*Math.cos(H)*Math.sin(phi),U=Math.sin(dec)*Math.sin(phi)+Math.cos(dec)*Math.cos(H)*Math.cos(phi);
   const v=[E,Math.max(U,0.035),-N],l=Math.hypot(...v);SUN=v.map(x=>x/l);
-  const t=Math.max(0,Math.min(1,Math.asin(Math.max(-1,Math.min(1,U)))/(30*Math.PI/180))),k=U>0.02?1:0.3;
+  const elv=Math.asin(Math.max(-1,Math.min(1,U)))*180/Math.PI,t=Math.max(0,Math.min(1,elv/30)),k=Math.max(0,Math.min(1,(elv+1)/5));NIGHT=Math.max(0,Math.min(1,(2-elv)/8));
   SUNK=[1.55*k*(0.85+0.15*t),1.44*k*(0.62+0.38*t),1.27*k*(0.42+0.58*t)];
   const el=$('tLbl');if(el){const hh=Math.floor(TOD.h),mm=Math.round((TOD.h-hh)*60);const dt=new Date(Date.UTC(2026,0,TOD.doy));el.textContent=`${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} · ${dt.getUTCMonth()+1}월 ${dt.getUTCDate()}일 · 해 높이 ${Math.round(Math.asin(Math.max(-1,Math.min(1,U)))*180/Math.PI)}°`}
   dirty=true}
@@ -580,7 +589,7 @@ function shadowPass(){ // 해에서 본 깊이 그림 (그림자용)
   if(EXC.length){gl.useProgram(PSE.p);gl.uniformMatrix4fv(PSE.u.uM,false,SM);for(const ch of EXC)drawE(PSE,ch)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(...FOG,1);
 }
-function setCommon(P){gl.uniform3fv(P.u.uL,SUN);if(P.u.uSunK)gl.uniform3fv(P.u.uSunK,SUNK);if(P.u.uRoads)gl.uniform1f(P.u.uRoads,HASROADS);if(P.u.uSmOn)gl.uniform1f(P.u.uSmOn,REAL&&bBuf&&QL===2&&smF?1:0);if(P.u.uTexel)gl.uniform1f(P.u.uTexel,1/SMN);
+function setCommon(P){gl.uniform3fv(P.u.uL,SUN);if(P.u.uSunK)gl.uniform3fv(P.u.uSunK,SUNK);if(P.u.uRoads)gl.uniform1f(P.u.uRoads,HASROADS);if(P.u.uNight)gl.uniform1f(P.u.uNight,NIGHT);if(P.u.uCloud)gl.uniform1f(P.u.uCloud,QL===2?1:0);if(P.u.uSmOn)gl.uniform1f(P.u.uSmOn,REAL&&bBuf&&QL===2&&smF?1:0);if(P.u.uTexel)gl.uniform1f(P.u.uTexel,1/SMN);
   if(P.u.uShadow){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,smF?smF.t:baseTile.tex);gl.uniform1i(P.u.uShadow,1);gl.activeTexture(gl.TEXTURE0)}
   if(P.u.uSM)gl.uniformMatrix4fv(P.u.uSM,false,SM);if(P.u.uReal)gl.uniform1f(P.u.uReal,REAL?1:0)}
 function render(){
@@ -588,7 +597,7 @@ function render(){
   const keep=REAL;REAL=real;if(real&&bBuf&&QL===2)shadowPass();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(real){gl.disable(gl.DEPTH_TEST);gl.useProgram(PK.p);offA();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);gl.enableVertexAttribArray(PK.a.aQ);gl.vertexAttribPointer(PK.a.aQ,2,gl.FLOAT,false,8,0);
-    gl.uniformMatrix4fv(PK.u.uInv,false,inv4(MVP));gl.uniform3fv(PK.u.uL,SUN);gl.drawArrays(gl.TRIANGLES,0,3);offA();gl.enable(gl.DEPTH_TEST)}
+    gl.uniformMatrix4fv(PK.u.uInv,false,inv4(MVP));setCommon(PK);gl.drawArrays(gl.TRIANGLES,0,3);offA();gl.enable(gl.DEPTH_TEST)}
   gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uM,false,MVP);gl.uniform3fv(PT.u.uEye,e);gl.uniform3fv(PT.u.uFog,FOG);setCommon(PT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(PT.u.uTex,0);
   drawTile(baseTile,e);for(const t of tiles)if(t.tex)drawTile(t,e);
   if(bBuf){gl.useProgram(PB.p);gl.uniformMatrix4fv(PB.u.uM,false,MVP);gl.uniform3fv(PB.u.uEye,e);gl.uniform3fv(PB.u.uFog,FOG);setCommon(PB);gl.uniform1f(PB.u.uSel,S.sel);gl.uniform1f(PB.u.uHide,S.hide);
