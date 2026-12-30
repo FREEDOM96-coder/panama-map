@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v1.9</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.0</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -287,7 +287,7 @@ if(uReal<0.5){float l=0.58+0.42*max(dot(n,uL),0.0)+0.12*max(dot(n,vec3(-0.55,0.3
  gl_FragColor=vec4(mix(c,uFog,clamp((vD-500.0)/2600.0,0.0,0.75)),1.0);return;}
 vec3 V=normalize(uEye-vPos);float sh=shad(vSh);float ndl=max(dot(n,uL),0.0);float h=hsh(vId+1.0);
 float k=clamp(1.0-(vD-250.0)/900.0,0.0,1.0)*smoothstep(0.06,0.3,abs(dot(n,V)));vec3 alb;float refl=0.0;
-if(abs(n.y)>0.5){alb=vec3(0.50,0.50,0.48)*(0.85+0.3*h);}
+if(abs(n.y)>0.5){alb=vec3(0.50,0.50,0.48)*(0.85+0.3*h);if(vMat>2.5&&h>0.3)alb=mix(vec3(0.40,0.14,0.07),vec3(0.50,0.22,0.10),hsh(vId+5.0));}
 else{vec3 t=vec3(-n.z,0.0,n.x);float u=dot(vPos,t),v=vPos.y;
 #ifdef HAS_D
 k*=clamp(1.5-max(fwidth(u)/1.6,fwidth(v)/3.4)*5.0,0.0,1.0);
@@ -375,6 +375,7 @@ g*=clamp(0.06/(fwidth(vUV.x)+1e-4),0.0,1.0);
  gl_FragColor=vec4(tone(c),1.0);}`;
 const FS_SE=HP+`void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.0,255.0,65025.0,16581375.0));e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);gl_FragColor=e;}`;
 let PE,PSE,EXC=[],SWP=[],WALKSNAP=false,EXDATA=null,HASROADS=0,QL=2;try{const q=localStorage.getItem('panama-dapsa-q');if(q!=null)QL=+q}catch(e){}
+let farTiles=[],bgBuf=null,bgCount=0;
 let VB=null,PB,PP,PT,PS,PK,bBuf=null,bCount=0,tiles=[],baseTile=null,fbo=null,smF=null,skyBuf=null;
 const SMN=2048;let REAL=true;try{REAL=localStorage.getItem('panama-dapsa-real')!=='0'}catch(e){}
 let SM=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
@@ -392,7 +393,7 @@ function colorFor(b){
   if(/hotel/.test(b.t))return[.90,.82,.72];
   return[.90,.89,.86];
 }
-function matFor(b){if(b.hm>=55||(/office|commercial/.test(b.t)&&b.hm>=30))return 0;if(b.hm>=13)return 1;return 2}
+function matFor(b){if(b.hm>=55||(/office|commercial/.test(b.t)&&b.hm>=30))return 0;if(b.hm>=13)return 1;return Math.abs(area2(b.rings[0]))/2<350?3:2}
 function buildMesh(){
   const v=[];
   B.forEach((b,i)=>{
@@ -420,7 +421,13 @@ function quadBuf(c,y){ // c: NW,NE,SE,SW [x,z]
 const lon2tx=(lon,z)=>(lon+180)/360*2**z,lat2ty=(lat,z)=>{const r=lat*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
 const tx2lon=(x,z)=>x/2**z*360-180,ty2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
 function initGround(){
-  baseTile={buf:quadBuf([[-4000,-4000],[4000,-4000],[4000,4000],[-4000,4000]],-0.3),tex:solidTex(128,134,140)};
+  baseTile={buf:quadBuf([[-6000,-6000],[6000,-6000],[6000,6000],[-6000,6000]],-1.0),tex:solidTex(128,134,140)};
+  {const Z=15,pad=0.03,x0=Math.floor(lon2tx(BBOX.w-pad,Z)),x1=Math.floor(lon2tx(BBOX.e+pad,Z)),y0=Math.floor(lat2ty(BBOX.n+pad,Z)),y1=Math.floor(lat2ty(BBOX.s-pad,Z));
+   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){const w=tx2lon(x,Z),e=tx2lon(x+1,Z),n=ty2lat(y,Z),s=ty2lat(y+1,Z);
+     const tile={buf:quadBuf([toXZ(n,w),toXZ(n,e),toXZ(s,e),toXZ(s,w)],-0.6),tex:null};farTiles.push(tile);const img=new Image();img.crossOrigin='anonymous';
+     img.onload=()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);tile.tex=t;dirty=true};
+     img.src=`https://tile.openstreetmap.org/${Z}/${x}/${y}.png`}}
   const Z=17,x0=Math.floor(lon2tx(BBOX.w,Z))-1,x1=Math.floor(lon2tx(BBOX.e,Z))+1,y0=Math.floor(lat2ty(BBOX.n,Z))-1,y1=Math.floor(lat2ty(BBOX.s,Z))+1;
   for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const w=tx2lon(x,Z),e=tx2lon(x+1,Z),n=ty2lat(y,Z),s=ty2lat(y+1,Z);
@@ -525,6 +532,24 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;
   for(const c of G.ch){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
     const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(c.i),gl.STATIC_DRAW);EXC.push({vb,ib,n:c.i.length})}
   return{nR,nT,nC,nB,nL,verts:G.ch.reduce((s,c)=>s+c.v.length/14,0)}}
+async function loadNeighbors(){if(QL<1)return;const out=[];
+  const near=Object.entries(REGIONS).filter(([k,r])=>k!==RID&&Math.hypot((r.c[0]-LAT0)*110.6,(r.c[1]-LON0)*109.4)<4.5);
+  for(const [k,r] of near){try{const res=await fetchTO(r.file,{},25000);if(!res.ok)continue;const d=await res.json();
+    for(const [id,name,lv,hh,t,rings] of d.b){const ring=rings&&rings[0];if(!ring||ring.length<3)continue;let la=0,lo=0;for(const q of ring){la+=q[0];lo+=q[1]}la/=ring.length;lo/=ring.length;
+      if(la>=BBOX.s&&la<=BBOX.n&&lo>=BBOX.w&&lo<=BBOX.e)continue;if(out.some(o=>o.key===id))continue;
+      let p=ring.map(q=>toXZ(q[0],q[1]));const L=p.length-1;if(L>2&&p[0][0]===p[L][0]&&p[0][1]===p[L][1])p.pop();if(p.length<3)continue;if(area2(p)<0)p.reverse();
+      const A=Math.abs(area2(p))/2;let hm=hh||(lv?lv*3.2:0);
+      if(!hm&&r.hid&&r.hid[id])hm=r.hid[id][0];
+      if(!hm&&name&&r.hname){const nl=name.toLowerCase(),m=r.hname.find(x=>nl.includes(x[0]));if(m)hm=m[1]}
+      if(!hm)hm=estFloors(t,A)*3.2;if(hm<20)continue;out.push({p,hm,key:id})}}catch(e){console.warn('이웃 지역',k,e)}}
+  if(!out.length)return;const v=[];
+  out.forEach((b,i)=>{const mt=b.hm>=55?0:1,c=[.88,.87,.84],id=-1000-i,P=(x,y,z,nx,nz,ny)=>v.push(x,y,z,nx,ny||0,nz,c[0],c[1],c[2],id,mt);
+    for(let k=0;k<b.p.length;k++){const a=b.p[k],q=b.p[(k+1)%b.p.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
+      P(a[0],0,a[1],nx,nz);P(q[0],0,q[1],nx,nz);P(q[0],b.hm,q[1],nx,nz);P(a[0],0,a[1],nx,nz);P(q[0],b.hm,q[1],nx,nz);P(a[0],b.hm,a[1],nx,nz)}
+    for(const k of triangulate(b.p))P(b.p[k][0],b.hm,b.p[k][1],0,0,1)});
+  bgBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bgBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);bgCount=v.length/11;dirty=true;
+  status($('status').textContent+` · 주변 지역 건물 ${out.length}동`)}
+
 async function loadExtras(){const f=R.file.replace('-buildings.json','-extras.json');
   try{const r=await fetchTO(f,{},25000);if(!r.ok)return;const X=await r.json();EXDATA=X;const s=buildExtras(X);
     if(!WALKSNAP&&S.mode!=='walk'&&SWP.length){let best=null,bd=1e9;for(const p of SWP){const d=Math.hypot(p[0]-S.px,p[1]-S.pz);if(d<bd&&buildingAt(p[0],p[1])<0){bd=d;best=p}}
@@ -551,7 +576,7 @@ function target(){
 let MVP=null;
 function matrices(){const w=cv.width,h=cv.height,e=eye();const P=S.mode==='walk'?persp(1.05,w/h,0.4,5000):persp(0.9,w/h,3,9000);MVP=mul(P,look(e,target(),[0,1,0]));return e}
 function offA(){for(let i=0;i<8;i++)gl.disableVertexAttribArray(i)}
-function bindB(p){offA();gl.bindBuffer(gl.ARRAY_BUFFER,bBuf);const st=44,A=p.a;
+function bindB(p,buf){offA();gl.bindBuffer(gl.ARRAY_BUFFER,buf||bBuf);const st=44,A=p.a;
   if(A.aMat!==undefined&&A.aMat>=0){gl.enableVertexAttribArray(A.aMat);gl.vertexAttribPointer(A.aMat,1,gl.FLOAT,false,st,40)}
   gl.enableVertexAttribArray(A.aPos);gl.vertexAttribPointer(A.aPos,3,gl.FLOAT,false,st,0);
   if(A.aNor>=0&&A.aNor!==undefined){gl.enableVertexAttribArray(A.aNor);gl.vertexAttribPointer(A.aNor,3,gl.FLOAT,false,st,12)}
@@ -596,7 +621,7 @@ function shadowPass(){ // 해에서 본 깊이 그림 (그림자용)
   const c=target(),R=S.mode==='walk'?520:Math.min(2600,Math.max(450,(S.dist||800)*1.3)),D=3500;
   const e=[c[0]+SUN[0]*D,c[1]+SUN[1]*D,c[2]+SUN[2]*D];SM=mul(ortho(-R,R,-R,R,D-1500,D+1800),look(e,c,[0,1,0]));
   gl.bindFramebuffer(gl.FRAMEBUFFER,smF.f);gl.viewport(0,0,SMN,SMN);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uM,false,SM);gl.uniform1f(PS.u.uHide,S.hide);bindB(PS);gl.drawArrays(gl.TRIANGLES,0,bCount);offA();
+  gl.useProgram(PS.p);gl.uniformMatrix4fv(PS.u.uM,false,SM);gl.uniform1f(PS.u.uHide,S.hide);bindB(PS);gl.drawArrays(gl.TRIANGLES,0,bCount);if(bgBuf){bindB(PS,bgBuf);gl.drawArrays(gl.TRIANGLES,0,bgCount)}offA();
   if(EXC.length){gl.useProgram(PSE.p);gl.uniformMatrix4fv(PSE.u.uM,false,SM);for(const ch of EXC)drawE(PSE,ch)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.clearColor(...FOG,1);
 }
@@ -610,9 +635,9 @@ function render(){
   if(real){gl.disable(gl.DEPTH_TEST);gl.useProgram(PK.p);offA();gl.bindBuffer(gl.ARRAY_BUFFER,skyBuf);gl.enableVertexAttribArray(PK.a.aQ);gl.vertexAttribPointer(PK.a.aQ,2,gl.FLOAT,false,8,0);
     gl.uniformMatrix4fv(PK.u.uInv,false,inv4(MVP));setCommon(PK);gl.drawArrays(gl.TRIANGLES,0,3);offA();gl.enable(gl.DEPTH_TEST)}
   gl.useProgram(PT.p);gl.uniformMatrix4fv(PT.u.uM,false,MVP);gl.uniform3fv(PT.u.uEye,e);gl.uniform3fv(PT.u.uFog,FOG);setCommon(PT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(PT.u.uTex,0);
-  drawTile(baseTile,e);for(const t of tiles)if(t.tex)drawTile(t,e);
+  drawTile(baseTile,e);for(const t of farTiles)if(t.tex)drawTile(t,e);for(const t of tiles)if(t.tex)drawTile(t,e);
   if(bBuf){gl.useProgram(PB.p);gl.uniformMatrix4fv(PB.u.uM,false,MVP);gl.uniform3fv(PB.u.uEye,e);gl.uniform3fv(PB.u.uFog,FOG);setCommon(PB);gl.uniform1f(PB.u.uSel,S.sel);gl.uniform1f(PB.u.uHide,S.hide);
-    bindB(PB);gl.drawArrays(gl.TRIANGLES,0,bCount);}
+    bindB(PB);gl.drawArrays(gl.TRIANGLES,0,bCount);if(bgBuf){bindB(PB,bgBuf);gl.drawArrays(gl.TRIANGLES,0,bgCount)}}
   if(EXC.length){gl.useProgram(PE.p);gl.uniformMatrix4fv(PE.u.uM,false,MVP);gl.uniform3fv(PE.u.uEye,e);gl.uniform3fv(PE.u.uFog,FOG);setCommon(PE);for(const ch of EXC)drawE(PE,ch)}
   offA();REAL=keep;
 }
@@ -858,7 +883,7 @@ async function start(){
   resize();initGround();requestAnimationFrame(loop);
   $('retry').hidden=true;$('load').hidden=false;$('loadMsg').textContent='건물 자료를 불러오는 중…';
   let res;try{res=await loadData()}catch(e){$('loadMsg').innerHTML='건물 자료를 받지 못했어요.<br><small>'+esc(e.message)+'</small>'+(/github\.io$/.test(location.hostname)||location.hostname==='localhost'?'<br>잠시 뒤 다시 시도해 주세요.':'<br><br><b>지금은 Claude 앱 미리보기 화면이에요.</b><br>미리보기에서는 외부 지도 서버 접속이 막혀 있어요.<br>깃허브에 올린 뒤 깃허브 주소로 열어 주세요.');$('retry').hidden=false;return}
-  DATA=res.d;buildModel(DATA.b);buildMesh();initLabels();assignSectors();initSecLabels();setSun();loadExtras();
+  DATA=res.d;buildModel(DATA.b);buildMesh();initLabels();assignSectors();initSecLabels();setSun();loadExtras().then(loadNeighbors);
   const [sx,sz]=toXZ(R.start[0],R.start[1]);S.tx=sx;S.tz=sz;S.px=sx;S.pz=sz;
   $('load').hidden=true;dirty=true;
   const known=B.filter(b=>b.src!=='est').length,day=String(DATA.made||'').slice(0,10);
