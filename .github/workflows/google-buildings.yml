@@ -27,8 +27,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main
           git add google-*.json
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -m "구글 공개 건물 자료 갱신 (시험)"
+          git pull --rebase origin main
           git push
