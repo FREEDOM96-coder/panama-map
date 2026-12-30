@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v1.4</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v1.5</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -78,6 +78,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
         <button id="bSv" class="ghost">거리뷰 켜기</button>
         <button id="bBand" class="ghost">구간 시세</button>
         <button id="bLbl" class="on">이름표</button>
+        <button id="bSrc" class="ghost">건물: 오픈맵</button>
       </div>
       <div class="row" id="fRow" style="margin-top:6px"><span class="flbl">섹터 시세</span><button class="ghost fb" data-f="new_sale">신축 매매</button><button class="ghost fb" data-f="new_rent">신축 임대</button><button class="ghost fb" data-f="old_sale">구축 매매</button><button class="ghost fb" data-f="old_rent">구축 임대</button>
         <button id="bSave" class="ghost" hidden>자료 파일 저장</button>
@@ -138,7 +139,8 @@ const LAT0=R.c[0],LON0=R.c[1];
 const KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574;
 const toXZ=(lat,lon)=>[(lon-LON0)*KX,-(lat-LAT0)*KZ];
 const toLL=(x,z)=>({lat:LAT0-z/KZ,lng:LON0+x/KX});
-const DATA_FILE=R.file,CACHE_KEY=R.cache,KEY_STORE='panama-invest-map-key';
+const USE_G=new URLSearchParams(location.search).get('src')==='google';
+const DATA_FILE=(USE_G?'google-':'')+R.file,CACHE_KEY=R.cache+(USE_G?'-g':''),KEY_STORE='panama-invest-map-key';
 const MIRRORS=['https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
 const BB=`${BBOX.s},${BBOX.w},${BBOX.n},${BBOX.e}`;
 const QUERY=`[out:json][timeout:60];(way["building"](${BB});relation["building"](${BB}););out tags geom;`;
@@ -173,6 +175,7 @@ function fetchTO(url,opt,ms){let t;return Promise.race([fetch(url,opt),new Promi
 async function loadData(){
   try{const r=await fetchTO(DATA_FILE,{cache:'no-cache'},8000);if(r.ok){const j=await r.json();if(j&&j.v===1&&j.b&&j.b.length)return{d:j,src:'file'}}}catch(e){}
   try{const c=localStorage.getItem(CACHE_KEY);if(c){const j=JSON.parse(c);if(j&&j.v===1&&j.b&&j.b.length)return{d:j,src:'cache'}}}catch(e){}
+  if(USE_G)throw new Error('구글 건물 자료 파일을 아직 받지 못했어요. 잠시 뒤 다시 열어 주세요');
   let last='';
   for(const [i,u] of MIRRORS.entries()){
     $('loadMsg').textContent=`오픈스트리트맵에서 건물 자료를 받는 중… (서버 ${i+1}/${MIRRORS.length})`;
@@ -215,7 +218,7 @@ let B=[],GRID=new Map(),GC=40;
 const gkey=(i,j)=>i+','+j;
 function buildModel(list){
   B=[];GRID=new Map();
-  for(const [id,name,lv,h,t,rings] of list){
+  for(const [id,name,lv,h,t,rings,osmId] of list){
     const rs=[];let area=0;
     for(const g of rings){
       let p=g.map(([la,lo])=>toXZ(la,lo));
@@ -230,7 +233,7 @@ function buildModel(list){
     if(h){hm=h;fl=lv||Math.round(h/3.4);src='OSM'}
     else if(lv){fl=lv;hm=lv*FLOOR_M;src='OSM'}
     else{fl=estFloors(t,area);hm=fl*FLOOR_M;src='est'}
-    let srcTxt=null;if(H_ID[id]){[hm,fl,srcTxt]=H_ID[id];src='db'}
+    let srcTxt=null;const hk=H_ID[id]||(osmId!=null&&H_ID[osmId]);if(hk){[hm,fl,srcTxt]=hk;src='db'}
     else if(src==='est'&&name){const nl=name.toLowerCase(),m=H_NAME.find(k=>nl.includes(k[0]));if(m){hm=m[1];fl=m[2];src='db';srcTxt=SB}}
     B.push({id,name,t,rings:rs,area,cx,cz,hm,fl,src,srcTxt});
   }
@@ -575,6 +578,9 @@ function svPov(){if(!svOn||!pano)return;const n=performance.now();if(n-povT<120)
 
 // ---------- 자료 파일 저장 ----------
 let DATA=null;
+$('bSrc').textContent=USE_G?'건물: 구글 (시험)':'건물: 오픈맵';
+$('bSrc').onclick=()=>{const u=new URL(location.href);if(USE_G)u.searchParams.delete('src');else u.searchParams.set('src','google');location.href=u.toString()};
+if(USE_G)$('attr').innerHTML='건물 외곽선: <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a> (ODbL) · 높이·이름·지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> (ODbL) · 일부 타워 높이: scraperbase.com · 거리뷰 © Google';
 $('bSave').onclick=()=>{if(!DATA)return;const blob=new Blob([JSON.stringify(DATA)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA_FILE;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   status('저장한 punta-buildings.json 파일을 깃허브 저장소에 이 페이지와 같은 위치로 올리면, 다음부터는 그 파일에서 바로 불러와요.')};
 

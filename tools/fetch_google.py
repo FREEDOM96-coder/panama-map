@@ -89,7 +89,7 @@ def main():
             if o is not None:
                 hit += 1; bt = o[4] or 'yes'; lev, h = o[2], o[3]
                 if o[0] not in used: name = o[1]; used.add(o[0])   # 이름표는 한 번만
-            b.append([-(k+1), name, lev, h, bt, rings])
+            b.append([-(k+1), name, lev, h, bt, rings] + ([o[0]] if o is not None else []))
         doc = {'v': 1, 'src': 'Google Open Buildings v3 (ODbL 1.0) + 높이·이름: OpenStreetMap 기여자 (ODbL)', 'made': made,
                'bbox': regions[rid]['bbox'], 'lic': 'ODbL-1.0', 'b': b}
         json.dump(doc, open(os.path.join(ROOT, 'google-' + f), 'w'), ensure_ascii=False, separators=(',', ':'))
