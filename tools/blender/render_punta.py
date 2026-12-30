@@ -105,9 +105,9 @@ def water_bsdf(N, L):
     n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.9; n2.inputs['Detail'].default_value = 4
     L.new(tc.outputs['Object'], n1.inputs['Vector']); L.new(tc.outputs['Object'], n2.inputs['Vector'])
     hsum = math_node(N, L, 'ADD', n1.outputs['Fac'], math_node(N, L, 'MULTIPLY', n2.outputs['Fac'], 0.35))
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.35; bump.inputs['Distance'].default_value = 0.8
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.55; bump.inputs['Distance'].default_value = 1.0
     L.new(hsum, bump.inputs['Height'])
-    w = principled(N, **{'Base Color': (0.020, 0.048, 0.042, 1), 'Roughness': 0.09, 'IOR': 1.33, 'Specular IOR Level': 0.45})
+    w = principled(N, **{'Base Color': (0.028, 0.050, 0.040, 1), 'Roughness': 0.16, 'IOR': 1.33, 'Specular IOR Level': 0.45})
     L.new(bump.outputs[0], w.inputs['Normal']); return w
 
 def mat_ground(img_path):
