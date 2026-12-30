@@ -81,19 +81,17 @@ def main():
     made = time.strftime('%Y-%m-%d')
     for rid, rows in out.items():
         f = regions[rid]['file']; osm = json.load(open(os.path.join(ROOT, f)))['b']; idx = OSMIndex(osm)
-        b = []; used = set(); hit = 0
+        # 오픈스트리트맵 건물(사람이 그린 외곽선·높이)을 그대로 두고, 그 안에 들어가지 않는 구글 건물만 보충
+        b = [list(x) for x in osm]; hit = 0
         for k, (la, lo, g, c) in enumerate(rows):
+            if idx.find(la, lo) is not None: hit += 1; continue
             rings = parse_wkt(g)
             if not rings: continue
-            o = idx.find(la, lo); name = lev = h = None; bt = 'yes'
-            if o is not None:
-                hit += 1; bt = o[4] or 'yes'; lev, h = o[2], o[3]
-                if o[0] not in used: name = o[1]; used.add(o[0])   # 이름표는 한 번만
-            b.append([-(k+1), name, lev, h, bt, rings] + ([o[0]] if o is not None else []))
-        doc = {'v': 1, 'src': 'Google Open Buildings v3 (ODbL 1.0) + 높이·이름: OpenStreetMap 기여자 (ODbL)', 'made': made,
+            b.append([-(k+1), None, None, None, 'yes', rings])
+        doc = {'v': 1, 'src': 'OpenStreetMap 기여자 (ODbL) + 빈 곳은 Google Open Buildings v3 (ODbL 1.0)', 'made': made,
                'bbox': regions[rid]['bbox'], 'lic': 'ODbL-1.0', 'b': b}
         json.dump(doc, open(os.path.join(ROOT, 'google-' + f), 'w'), ensure_ascii=False, separators=(',', ':'))
-        print(rid, '구글 건물', len(b), '오픈스트리트맵과 겹침', hit)
+        print(rid, '합친 건물', len(b), '(오픈맵', len(osm), '+ 구글 보충', len(b) - len(osm), ', 겹쳐서 뺀 구글', hit, ')')
 
 if __name__ == '__main__':
     main()

@@ -846,9 +846,9 @@ const setRealBtn=()=>{$('bReal').textContent=QN[QL];$('bReal').classList.toggle(
 $('bReal').onclick=()=>{QL=(QL+2)%3;REAL=QL>0;try{localStorage.setItem('panama-dapsa-q',QL);localStorage.setItem('panama-dapsa-real',REAL?'1':'0')}catch(e){}setRealBtn();resize();if(EXDATA)buildExtras(EXDATA);dirty=true};
 $('tSl').value=TOD.h;$('tSl').oninput=e=>{TOD.h=+e.target.value;setSun()};
 $('tDay').onchange=e=>{const v=e.target.value;if(v==='today'){const d=new Date();TOD.doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}else TOD.doy=+v;setSun()};
-$('bSrc').textContent=USE_G?'건물: 구글 (시험)':'건물: 오픈맵';
+$('bSrc').textContent=USE_G?'건물: 오픈맵+구글':'건물: 오픈맵';
 $('bSrc').onclick=()=>{const u=new URL(location.href);if(USE_G)u.searchParams.delete('src');else u.searchParams.set('src','google');location.href=u.toString()};
-if(USE_G)$('attr').innerHTML='건물 외곽선: <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a> (ODbL) · 높이·이름·지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> (ODbL) · 일부 타워 높이: scraperbase.com · 거리뷰 © Google';
+if(USE_G)$('attr').innerHTML='빈 곳 건물 외곽선: <a href="https://sites.research.google/open-buildings/" target="_blank" rel="noopener">Google Open Buildings</a> (ODbL) · 건물·높이·이름·지도: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a> (ODbL) · 일부 타워 높이: scraperbase.com · 거리뷰 © Google';
 $('bSave').onclick=()=>{if(!DATA)return;const blob=new Blob([JSON.stringify(DATA)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=DATA_FILE;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   status('저장한 punta-buildings.json 파일을 깃허브 저장소에 이 페이지와 같은 위치로 올리면, 다음부터는 그 파일에서 바로 불러와요.')};
 
