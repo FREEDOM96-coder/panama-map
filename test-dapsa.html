@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v1.8</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v1.9</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -355,24 +355,26 @@ m*=clamp(1.0-vD/700.0,0.0,1.0);
 #endif
 
   alb=vCol*(0.8+0.4*n2(vPos.xz*0.35));alb=mix(alb,vec3(0.62,0.62,0.60),m);}
- else if(kd<1.5){float g=max(step(fract(vUV.x/1.5),0.05),step(fract(abs(vUV.y)/1.5),0.05))*clamp(1.0-vD/250.0,0.0,1.0);
+ else if(kd<1.5){float g=max(step(fract(vUV.x/1.5),0.03),step(fract(abs(vUV.y)/1.5),0.03))*clamp(1.0-vD/250.0,0.0,1.0);
 #ifdef HAS_D
 g*=clamp(0.06/(fwidth(vUV.x)+1e-4),0.0,1.0);
 #endif
 
-  alb=vCol*(0.85+0.3*n2(vPos.xz*0.7));alb=mix(alb,alb*0.45,g);}
+  alb=vCol*(0.85+0.3*n2(vPos.xz*0.7));alb=mix(alb,alb*0.68,g);}
  else if(kd<3.5){alb=vCol*(0.75+0.5*n2(vPos.xz*0.15))*(0.9+0.2*n2(vPos.xz*1.3));}
  else if(kd>6.5&&kd<7.5){refl=0.8;}else if(kd>5.5&&kd<6.5){refl=0.35;}
+ bool lamp=kd>9.5;
  if(uReal<0.5){float l=0.58+0.42*max(dot(n,uL),0.0);gl_FragColor=vec4(mix(alb*l,uFog,clamp((vD-500.0)/2600.0,0.0,0.75)),1.0);return;}
  vec3 V=normalize(uEye-vPos);float sh=shad(vSh);float ndl=max(dot(n,uL),0.0);
  if((kd>3.5&&kd<4.5)||kd>8.5)ndl=max(dot(n,uL)*0.6+0.4,0.0);
  vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5)*(1.0-0.88*uNight);
- vec3 c=alb*(amb*0.85+uSunK*ndl*sh);if(kd<2.5)c+=alb*vec3(1.0,0.62,0.30)*1.6*uNight+vec3(0.05,0.03,0.012)*uNight*step(kd,1.5);
+ vec3 c=alb*(amb*0.85+uSunK*ndl*sh);if(kd<2.5)c+=alb*vec3(1.0,0.62,0.30)*(kd<0.5?1.4:0.8)*uNight+vec3(0.05,0.03,0.012)*uNight*step(kd,1.5);
  if(refl>0.0){vec3 r=reflect(-V,n);float fr=0.04+0.96*pow(1.0-max(dot(n,V),0.0),5.0);c=mix(c,skyc(r)*(0.6+0.4*sh),clamp(mix(0.15,1.0,fr)*refl,0.0,0.8));c+=uSunK*pow(max(dot(r,uL),0.0),200.0)*sh*refl;}
  float f=clamp((vD-700.0)/3200.0,0.0,0.7);c=mix(c,skyc(normalize(vec3(vPos.x-uEye.x,0.02,vPos.z-uEye.z))),f);
+ if(lamp)c=mix(c,vec3(1.0,0.78,0.45)*2.2,uNight);
  gl_FragColor=vec4(tone(c),1.0);}`;
 const FS_SE=HP+`void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.0,255.0,65025.0,16581375.0));e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);gl_FragColor=e;}`;
-let PE,PSE,EXC=[],EXDATA=null,HASROADS=0,QL=2;try{const q=localStorage.getItem('panama-dapsa-q');if(q!=null)QL=+q}catch(e){}
+let PE,PSE,EXC=[],SWP=[],WALKSNAP=false,EXDATA=null,HASROADS=0,QL=2;try{const q=localStorage.getItem('panama-dapsa-q');if(q!=null)QL=+q}catch(e){}
 let VB=null,PB,PP,PT,PS,PK,bBuf=null,bCount=0,tiles=[],baseTile=null,fbo=null,smF=null,skyBuf=null;
 const SMN=2048;let REAL=true;try{REAL=localStorage.getItem('panama-dapsa-real')!=='0'}catch(e){}
 let SM=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
@@ -398,13 +400,14 @@ function buildMesh(){
     // 같은 자리에 겹쳐 그려진 건물(건물+건물 일부)이 깜빡이지 않도록 벽을 아주 조금씩 안쪽으로
     let rad=4;for(const q of b.rings[0])rad=Math.max(rad,Math.hypot(q[0]-b.cx,q[1]-b.cz));const ss=1-((i%7)*0.035)/rad;
     const P=(x,y,z,nx,ny,nz,cc)=>v.push(b.cx+(x-b.cx)*ss,y,b.cz+(z-b.cz)*ss,nx,ny,nz,cc[0],cc[1],cc[2],i,mt);
-    for(const r of b.rings){
-      for(let k=0;k<r.length;k++){
+    const crown=mt===0&&b.hm>=80,H1=crown?H-Math.min(12,H*0.07):H;
+    const wall=(r,y0,y1)=>{for(let k=0;k<r.length;k++){
         const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
-        P(a[0],0,a[1],nx,0,nz,c);P(q[0],0,q[1],nx,0,nz,c);P(q[0],H,q[1],nx,0,nz,c);
-        P(a[0],0,a[1],nx,0,nz,c);P(q[0],H,q[1],nx,0,nz,c);P(a[0],H,a[1],nx,0,nz,c);
-      }
-      const t=triangulate(r);for(const k of t)P(r[k][0],H,r[k][1],0,1,0,rc);
+        P(a[0],y0,a[1],nx,0,nz,c);P(q[0],y0,q[1],nx,0,nz,c);P(q[0],y1,q[1],nx,0,nz,c);
+        P(a[0],y0,a[1],nx,0,nz,c);P(q[0],y1,q[1],nx,0,nz,c);P(a[0],y1,a[1],nx,0,nz,c);}};
+    for(const r of b.rings){
+      wall(r,0,H1);const t=triangulate(r);for(const k of t)P(r[k][0],H1,r[k][1],0,1,0,rc);
+      if(crown&&r===b.rings[0]){const r2=r.map(q=>[b.cx+(q[0]-b.cx)*0.86,b.cz+(q[1]-b.cz)*0.86]);wall(r2,H1,H);for(const k of t)P(r2[k][0],H,r2[k][1],0,1,0,rc)}
     }
   });
   B.forEach((b,i)=>{b.v1=(i+1<B.length?B[i+1].v0:v.length/11)});
@@ -470,7 +473,7 @@ function box(G,cx,cz,dx,dz,L,W,y0,y1,col,kind){const sx=-dz,sz=dx,hl=L/2,hw=W/2,
   const ns=[[sx,sz],[-dx,-dz],[-sx,-sz],[dx,dz]];
   for(let k=0;k<4;k++){const a=c[k],b=c[(k+1)%4],n=ns[k];face([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[n[0],0,n[1]])}}
 const CARC=[[0.78,0.78,0.76],[0.80,0.80,0.80],[0.52,0.53,0.55],[0.30,0.31,0.33],[0.04,0.04,0.05],[0.05,0.05,0.06],[0.42,0.05,0.04],[0.05,0.12,0.32],[0.55,0.48,0.36]];
-function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0;const occ=new Set(),TMAX=[1500,2500,6500][QL],CMAX=[600,900,2600][QL],BMAX=[800,1200,3200][QL];
+function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;const LMAX=[400,700,1600][QL];SWP=[];const occ=new Set(),TMAX=[1500,2500,6500][QL],CMAX=[600,900,2600][QL],BMAX=[800,1200,3200][QL];
   const free=(x,z)=>buildingAt(x,z)<0;
   const plantOK=(x,z,g)=>{const k=Math.floor(x/g)+','+Math.floor(z/g);if(occ.has(k))return false;occ.add(k);return free(x,z)};
   // 잔디·숲
@@ -492,6 +495,12 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0;const
     const mk=(t==='service'||t==='living_street'||t==='track')?0:(ow||(RRANK[t]||0)>=7?2:1),y=0.45+(RRANK[t]||0)*0.02;
     strip(G,pts,cum,-w/2,w/2,y,0,[0.045,0.046,0.05],w,mk);nR++;
     if(SIDEW.has(t)&&!br){strip(G,pts,cum,w/2,w/2+2.6,0.30,1,[0.30,0.29,0.27],w,0);strip(G,pts,cum,-w/2-2.6,-w/2,0.30,1,[0.30,0.29,0.27],w,0);
+      {const L=offL(pts,w/2+1.3);for(let i=0;i<L.length-1&&SWP.length<8000;i+=2)SWP.push([L[i][0],L[i][1],Math.atan2(L[i+1][0]-L[i][0],-(L[i+1][1]-L[i][1]))])}
+      if(['trunk','primary','secondary'].includes(t)&&nL<LMAX){for(const sd of [1,-1]){const L=offL(pts,sd*(w/2+0.5));let acc=r()*32;
+          for(let i=0;i<L.length-1&&nL<LMAX;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=Math.hypot(dx,dz);if(l<0.01)continue;
+            while(acc<l){const x=L[i][0]+dx*acc/l,z=L[i][1]+dz*acc/l;if(free(x,z)){const ix=-dz/l*sd,iz=dx/l*sd;
+                box(G,x,z,1,0,0.16,0.16,0.30,8.5,[0.18,0.19,0.20],5);box(G,x-ix*0.9,z-iz*0.9,ix,iz,1.9,0.12,8.3,8.5,[0.18,0.19,0.20],5);box(G,x-ix*1.7,z-iz*1.7,ix,iz,0.6,0.3,8.1,8.35,[0.85,0.82,0.75],10);nL++;
+}acc+=32}acc-=l}}}
       if(['trunk','primary','secondary','tertiary'].includes(t)){const gap=t==='tertiary'?17:13,pm=t!=='tertiary';
         for(const sd of [1,-1]){const L=offL(pts,sd*(w/2+1.3));let acc=r()*gap;
           for(let i=0;i<L.length-1&&nT<TMAX;i++){const dx=L[i+1][0]-L[i][0],dz=L[i+1][1]-L[i][1],l=Math.hypot(dx,dz);
@@ -515,9 +524,11 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0;const
   for(const c of EXC){gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib)}EXC=[];
   for(const c of G.ch){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
     const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(c.i),gl.STATIC_DRAW);EXC.push({vb,ib,n:c.i.length})}
-  return{nR,nT,nC,nB,verts:G.ch.reduce((s,c)=>s+c.v.length/14,0)}}
+  return{nR,nT,nC,nB,nL,verts:G.ch.reduce((s,c)=>s+c.v.length/14,0)}}
 async function loadExtras(){const f=R.file.replace('-buildings.json','-extras.json');
-  try{const r=await fetchTO(f,{},25000);if(!r.ok)return;const X=await r.json();EXDATA=X;const s=buildExtras(X);HASROADS=s.nR>0?1:0;dirty=true;window.DAPSA_EX=s;
+  try{const r=await fetchTO(f,{},25000);if(!r.ok)return;const X=await r.json();EXDATA=X;const s=buildExtras(X);
+    if(!WALKSNAP&&S.mode!=='walk'&&SWP.length){let best=null,bd=1e9;for(const p of SWP){const d=Math.hypot(p[0]-S.px,p[1]-S.pz);if(d<bd&&buildingAt(p[0],p[1])<0){bd=d;best=p}}
+      if(best&&bd<600){S.px=best[0];S.pz=best[1];WALKSNAP=true}}HASROADS=s.nR>0?1:0;dirty=true;window.DAPSA_EX=s;
     status($('status').textContent+` · 도로 ${s.nR} · 나무 ${s.nT} · 차 ${s.nC}`)}catch(e){console.warn('도로·나무 자료',e)}}
 
 // ---------- 행렬 ----------
@@ -749,7 +760,11 @@ function secCard(S){
 // ---------- 모드 ----------
 function setMode(m){
   if(m===S.mode)return;
-  if(m==='walk'){S.px=S.tx;S.pz=S.tz;S.yaw=S.dyaw;S.pitch=0;freeSpot()}
+  if(m==='walk'){S.px=S.tx;S.pz=S.tz;S.yaw=S.dyaw;S.pitch=0;
+    // 드론이 보던 곳에서 가장 가까운 보도 위에 내려서, 길 방향을 바라보게
+    if(S.floor===0&&SWP.length){let best=null,bd=150;for(const p of SWP){const d=Math.hypot(p[0]-S.px,p[1]-S.pz);if(d<bd&&buildingAt(p[0],p[1])<0){bd=d;best=p}}
+      if(best){S.px=best[0];S.pz=best[1];let y=best[2];const df=a=>Math.abs(Math.atan2(Math.sin(a-S.dyaw),Math.cos(a-S.dyaw)));if(df(y+Math.PI)<df(y))y+=Math.PI;S.yaw=y}}
+    freeSpot()}
   else{S.tx=S.px;S.tz=S.pz;S.dyaw=S.yaw;S.dist=Math.max(S.dist,350);S.floor=0;$('floor').value=0;floorLbl()}
   S.mode=m;$('bWalk').classList.toggle('on',m==='walk');$('bDrone').classList.toggle('on',m==='drone');$('floorRow').hidden=m!=='walk';updHide();svSync(true);dirty=true;
 }
