@@ -32,6 +32,7 @@ jobs:
       - run: pip install pillow numpy
       - name: 바닥 지도 만들기 (처음 한 번만)
         run: test -f tools/blender/ground/ground.json || python tools/blender/make_ground.py
+      - run: python tools/blender/make_trees.py
       - name: 블렌더 받기 (공식 사이트)
         uses: actions/cache@v4
         with:

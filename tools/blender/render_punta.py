@@ -98,11 +98,13 @@ def mat_roof():
 
 def water_bsdf(N, L):
     tc = N.new('ShaderNodeTexCoord')
-    n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.08; n1.inputs['Detail'].default_value = 8
-    L.new(tc.outputs['Object'], n1.inputs['Vector'])
-    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.18; bump.inputs['Distance'].default_value = 0.6
-    L.new(n1.outputs['Fac'], bump.inputs['Height'])
-    w = principled(N, **{'Base Color': (0.008, 0.035, 0.045, 1), 'Roughness': 0.03, 'IOR': 1.33, 'Specular IOR Level': 0.5})
+    n1 = N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.06; n1.inputs['Detail'].default_value = 6
+    n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.9; n2.inputs['Detail'].default_value = 4
+    L.new(tc.outputs['Object'], n1.inputs['Vector']); L.new(tc.outputs['Object'], n2.inputs['Vector'])
+    hsum = math_node(N, L, 'ADD', n1.outputs['Fac'], math_node(N, L, 'MULTIPLY', n2.outputs['Fac'], 0.35))
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.35; bump.inputs['Distance'].default_value = 0.8
+    L.new(hsum, bump.inputs['Height'])
+    w = principled(N, **{'Base Color': (0.020, 0.048, 0.042, 1), 'Roughness': 0.09, 'IOR': 1.33, 'Specular IOR Level': 0.45})
     L.new(bump.outputs[0], w.inputs['Normal']); return w
 
 def mat_ground(img_path):
@@ -177,14 +179,42 @@ for nm, z in (('near', 0.0), ('far', -0.25)):
     g = G[nm]; plane(nm, g['x0'], g['x1'], g['y0'], g['y1'], z, mat_ground(os.path.join(HERE, 'ground', nm + '.png')))
 plane('sea', -30000, 30000, -30000, 30000, -0.5, mat_sea())
 
+# ---------- 나무 ----------
+def mat_leaf():
+    m, nt, N, L = new_mat('leaf'); out = N.new('ShaderNodeOutputMaterial')
+    c = ramp(N, rnd(N), L, [(0.0, (0.020, 0.055, 0.012)), (0.5, (0.045, 0.085, 0.020)), (1.0, (0.075, 0.095, 0.030))])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.5
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.8; L.new(nz.outputs['Fac'], bump.inputs['Height'])
+    b = principled(N, **{'Roughness': 0.75}); L.new(c, b.inputs['Base Color']); L.new(bump.outputs[0], b.inputs['Normal']); L.new(b.outputs[0], out.inputs[0]); return m
+def mat_trunk():
+    m, nt, N, L = new_mat('trunk'); out = N.new('ShaderNodeOutputMaterial'); b = principled(N, **{'Base Color': (0.06, 0.045, 0.03, 1), 'Roughness': 0.9}); L.new(b.outputs[0], out.inputs[0]); return m
+TP = os.path.join(HERE, 'ground', 'trees.json')
+if os.path.exists(TP):
+    bm = bmesh.new(); rl = bm.faces.layers.float.new('rnd'); nt_ = 0
+    for x, y, s in json.load(open(TP)):
+        if (Vector((x, y)) - cam2).length > 2600: continue
+        hgt = 7.0 * s; rad = 3.2 * s
+        r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rad)
+        rv = random.random()
+        for v in r['verts']:
+            v.co.x = v.co.x * random.uniform(0.85, 1.15) + x; v.co.y = v.co.y * random.uniform(0.85, 1.15) + y; v.co.z = v.co.z * 0.8 + hgt
+        for f in {f for v in r['verts'] for f in v.link_faces}: f[rl] = rv; f.material_index = 0
+        t = bmesh.ops.create_cone(bm, cap_ends=False, segments=6, radius1=0.25 * s, radius2=0.18 * s, depth=hgt)
+        for v in t['verts']: v.co.x += x; v.co.y += y; v.co.z += hgt / 2
+        for f in {f for v in t['verts'] for f in v.link_faces}: f.material_index = 1
+        nt_ += 1
+    tme = bpy.data.meshes.new('trees'); bm.to_mesh(tme); bm.free(); tme.materials.append(mat_leaf()); tme.materials.append(mat_trunk())
+    for p in tme.polygons: p.use_smooth = True
+    tob = bpy.data.objects.new('trees', tme); sc.collection.objects.link(tob); print('나무', nt_, '그루')
+
 # ---------- 하늘·해 ----------
 w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; N = w.node_tree.nodes; L = w.node_tree.links; N.clear()
 sky = N.new('ShaderNodeTexSky'); sky.sky_type = 'NISHITA'; sky.sun_disc = False
-sky.sun_elevation = math.radians(SUN_EL); sky.sun_rotation = math.radians(SUN_AZ); sky.altitude = 50; sky.air_density = 1.2; sky.dust_density = 2.5
-bg = N.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = 0.22
+sky.sun_elevation = math.radians(SUN_EL); sky.sun_rotation = math.radians(SUN_AZ); sky.altitude = 50; sky.air_density = 1.0; sky.dust_density = 0.7
+bg = N.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = 0.26
 ow = N.new('ShaderNodeOutputWorld'); L.new(sky.outputs[0], bg.inputs[0]); L.new(bg.outputs[0], ow.inputs[0])
 w.mist_settings.start = 250; w.mist_settings.depth = 9000; w.mist_settings.falloff = 'LINEAR'
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 3.6; sun.angle = math.radians(0.6); sun.color = (1.0, 0.92, 0.80)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.3; sun.angle = math.radians(0.6); sun.color = (1.0, 0.92, 0.80)
 so = bpy.data.objects.new('sun', sun); sc.collection.objects.link(so)
 so.rotation_euler = (math.radians(90 - SUN_EL), 0, math.radians(180 - SUN_AZ))
 
