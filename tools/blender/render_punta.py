@@ -113,7 +113,7 @@ def mat_ground(img_path):
     tex.interpolation = 'Cubic'; tex.extension = 'EXTEND'
     sep = N.new('ShaderNodeSeparateColor'); L.new(tex.outputs['Color'], sep.inputs[0])
     tc = N.new('ShaderNodeTexCoord'); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 0.05; L.new(tc.outputs['Object'], nz.inputs['Vector'])
-    land = ramp(N, nz.outputs['Fac'], L, [(0.35, (0.24, 0.23, 0.21)), (0.65, (0.32, 0.30, 0.27))])
+    land = ramp(N, nz.outputs['Fac'], L, [(0.3, (0.17, 0.165, 0.15)), (0.55, (0.25, 0.24, 0.22)), (0.75, (0.20, 0.19, 0.16))])
     grass = ramp(N, nz.outputs['Fac'], L, [(0.35, (0.035, 0.07, 0.018)), (0.65, (0.07, 0.11, 0.03))])
     c1 = N.new('ShaderNodeMix'); c1.data_type = 'RGBA'; L.new(sep.outputs[1], c1.inputs[0]); L.new(land, c1.inputs[6]); c1.inputs[7].default_value = (0.035, 0.036, 0.038, 1)
     c2 = N.new('ShaderNodeMix'); c2.data_type = 'RGBA'; L.new(sep.outputs[2], c2.inputs[0]); L.new(c1.outputs[2], c2.inputs[6]); L.new(grass, c2.inputs[7])
@@ -125,10 +125,16 @@ def mat_ground(img_path):
 def mat_sea():
     m, nt, N, L = new_mat('sea'); out = N.new('ShaderNodeOutputMaterial'); w = water_bsdf(N, L); L.new(w.outputs[0], out.inputs[0]); return m
 
+def mat_tile():
+    m, nt, N, L = new_mat('roof_tile'); out = N.new('ShaderNodeOutputMaterial')
+    c = ramp(N, rnd(N), L, [(0.0, (0.30, 0.09, 0.04)), (0.5, (0.38, 0.14, 0.06)), (1.0, (0.26, 0.11, 0.06))])
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 8.0
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.4; L.new(nz.outputs['Fac'], bump.inputs['Height'])
+    b = principled(N, **{'Roughness': 0.8}); L.new(c, b.inputs['Base Color']); L.new(bump.outputs[0], b.inputs['Normal']); L.new(b.outputs[0], out.inputs[0]); return m
 MATS = [mat_glass(),
         mat_wall('mid', 3.0, 3.2, (0.18, 0.82), (0.28, 0.86), [(0.0, (0.62, 0.60, 0.55)), (0.5, (0.70, 0.68, 0.62)), (0.85, (0.66, 0.63, 0.56)), (1.0, (0.55, 0.60, 0.64))], True),
-        mat_wall('low', 3.5, 3.0, (0.30, 0.70), (0.30, 0.75), [(0.0, (0.66, 0.58, 0.46)), (0.5, (0.70, 0.66, 0.58)), (0.85, (0.58, 0.62, 0.60)), (1.0, (0.72, 0.56, 0.42))], False),
-        mat_roof()]
+        mat_wall('low', 3.5, 3.0, (0.30, 0.70), (0.30, 0.75), [(0.0, (0.72, 0.60, 0.42)), (0.3, (0.74, 0.70, 0.62)), (0.55, (0.55, 0.62, 0.64)), (0.8, (0.78, 0.66, 0.50)), (1.0, (0.62, 0.68, 0.58))], False),
+        mat_roof(), mat_tile()]
 
 # ---------- 건물 ----------
 scene = json.load(gzip.open(os.path.join(HERE, 'scene-punta.json.gz'), 'rt', encoding='utf-8'))
@@ -156,7 +162,7 @@ for rid, blds in scene['regions'].items():
                 f = bm.faces.new((bot[k], bot[k2], top[k2], top[k])); f.material_index = mt; f[rl] = rv
                 for lp, uvv in zip(f.loops, ((u, 0), (u + seg, 0), (u + seg, h), (u, h))): lp[uvl].uv = uvv
                 u += seg
-            f = bm.faces.new(top); f.material_index = 3; f[rl] = rv
+            f = bm.faces.new(top); f.material_index = 4 if (mt == 2 and rv > 0.35) else 3; f[rl] = rv
             for lp in f.loops: lp[uvl].uv = (lp.vert.co.x * 0.1, lp.vert.co.y * 0.1)
             n_b += 1
         except ValueError:
@@ -190,18 +196,18 @@ def mat_trunk():
     m, nt, N, L = new_mat('trunk'); out = N.new('ShaderNodeOutputMaterial'); b = principled(N, **{'Base Color': (0.06, 0.045, 0.03, 1), 'Roughness': 0.9}); L.new(b.outputs[0], out.inputs[0]); return m
 TP = os.path.join(HERE, 'ground', 'trees.json')
 if os.path.exists(TP):
+    pb = bmesh.new(); bmesh.ops.create_icosphere(pb, subdivisions=2, radius=1.0); CAN = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
+    pb = bmesh.new(); bmesh.ops.create_cone(pb, cap_ends=False, segments=6, radius1=1.0, radius2=0.7, depth=1.0); TRK = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
     bm = bmesh.new(); rl = bm.faces.layers.float.new('rnd'); nt_ = 0
     for x, y, s in json.load(open(TP)):
         if (Vector((x, y)) - cam2).length > 2600: continue
-        hgt = 7.0 * s; rad = 3.2 * s
-        r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rad)
-        rv = random.random()
-        for v in r['verts']:
-            v.co.x = v.co.x * random.uniform(0.85, 1.15) + x; v.co.y = v.co.y * random.uniform(0.85, 1.15) + y; v.co.z = v.co.z * 0.8 + hgt
-        for f in {f for v in r['verts'] for f in v.link_faces}: f[rl] = rv; f.material_index = 0
-        t = bmesh.ops.create_cone(bm, cap_ends=False, segments=6, radius1=0.25 * s, radius2=0.18 * s, depth=hgt)
-        for v in t['verts']: v.co.x += x; v.co.y += y; v.co.z += hgt / 2
-        for f in {f for v in t['verts'] for f in v.link_faces}: f.material_index = 1
+        hgt = 7.0 * s; rad = 3.2 * s; rv = random.random(); ax, ay = random.uniform(0.85, 1.15), random.uniform(0.85, 1.15)
+        vs = [bm.verts.new((c.x * rad * ax + x, c.y * rad * ay + y, c.z * rad * 0.8 + hgt)) for c in CAN[0]]
+        for fi in CAN[1]:
+            f = bm.faces.new([vs[k] for k in fi]); f[rl] = rv; f.material_index = 0
+        vs = [bm.verts.new((c.x * 0.25 * s + x, c.y * 0.25 * s + y, (c.z + 0.5) * hgt)) for c in TRK[0]]
+        for fi in TRK[1]:
+            f = bm.faces.new([vs[k] for k in fi]); f.material_index = 1
         nt_ += 1
     tme = bpy.data.meshes.new('trees'); bm.to_mesh(tme); bm.free(); tme.materials.append(mat_leaf()); tme.materials.append(mat_trunk())
     for p in tme.polygons: p.use_smooth = True
