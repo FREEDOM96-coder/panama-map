@@ -165,7 +165,8 @@ for rid, blds in scene['regions'].items():
                 f = bm.faces.new((bot[k], bot[k2], top[k2], top[k])); f.material_index = mt; f[rl] = rv
                 for lp, uvv in zip(f.loops, ((u, 0), (u + seg, 0), (u + seg, h), (u, h))): lp[uvl].uv = uvv
                 u += seg
-            f = bm.faces.new(top); f.material_index = 4 if (mt == 2 and rv > 0.35) else 3; f[rl] = rv
+            area = abs(sum(pts[k][0] * pts[(k + 1) % len(pts)][1] - pts[(k + 1) % len(pts)][0] * pts[k][1] for k in range(len(pts)))) / 2
+            f = bm.faces.new(top); f.material_index = 4 if (mt == 2 and rv > 0.35 and area < 350) else 3; f[rl] = rv
             for lp in f.loops: lp[uvl].uv = (lp.vert.co.x * 0.1, lp.vert.co.y * 0.1)
             n_b += 1
         except ValueError:
