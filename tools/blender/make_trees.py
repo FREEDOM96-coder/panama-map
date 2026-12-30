@@ -24,5 +24,5 @@ for i in idx:
     x = meta['x0'] + xs[i] * sx; y = meta['y1'] - ys[i] * sy; k = (int(x // 14), int(y // 14))
     if k in occ: continue
     occ.add(k); pts.append([round(x, 1), round(y, 1), round(random.uniform(0.6, 1.0), 2)]); n += 1
-    if n >= 1500: break
+    if n >= 0: break  # 길가 나무는 블렌더 스크립트가 실제 보도 위에 심음
 json.dump(pts, open(os.path.join(G, 'trees.json'), 'w')); print('나무', len(pts))

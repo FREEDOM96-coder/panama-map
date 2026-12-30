@@ -32,6 +32,7 @@ jobs:
       - run: pip install pillow numpy
       - name: 바닥 지도 만들기 (처음 한 번만)
         run: test -f tools/blender/ground/ground.json || python tools/blender/make_ground.py
+      - run: test -f tools/blender/ground/roads.json || python tools/blender/fetch_roads.py
       - run: python tools/blender/make_trees.py
       - name: 블렌더 받기 (공식 사이트)
         uses: actions/cache@v4
@@ -49,8 +50,8 @@ jobs:
         run: blender/blender -b --factory-startup -noaudio --python tools/blender/render_punta.py -- "$Q"
       - name: 출처 표시
         run: |
-          F=renders/punta-preview.jpg; [ "$Q" = final ] && F=renders/punta-4k.jpg
-          python tools/blender/stamp.py "$F"
+          SUF=preview; [ "$Q" = final ] && SUF=4k
+          for f in renders/punta-*-${SUF}.jpg; do python tools/blender/stamp.py "$f"; done
       - name: 결과 저장
         run: |
           git config user.name "github-actions[bot]"
