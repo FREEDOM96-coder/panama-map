@@ -10,7 +10,7 @@ GREEN_NATURAL = {'wood', 'scrub', 'grassland', 'wetland'}
 def q(bb):
     s = f'{bb[0]},{bb[1]},{bb[2]},{bb[3]}'
     return (f'[out:json][timeout:150];(way["highway"]({s});way["leisure"]({s});way["landuse"]({s});way["natural"]({s});'
-            f'node["natural"="tree"]({s}););out tags geom;')
+            f'node["natural"="tree"]({s});way["aeroway"]({s}););out tags geom;')
 def fetch(bb):
     data = urllib.parse.urlencode({'data': q(bb)}).encode(); last = None
     for url in MIRRORS:
@@ -31,7 +31,7 @@ def main():
         if only and rid not in only: continue
         s, w, n, e = r['bbox']; pad = 0.002
         j = fetch((s - pad, w - pad, n + pad, e + pad))
-        roads, green, trees = [], [], []
+        roads, green, trees, aero = [], [], [], []
         for el in j['elements']:
             t = el.get('tags', {})
             if el['type'] == 'node':
@@ -39,6 +39,9 @@ def main():
             g = el.get('geometry')
             if not g: continue
             pts = [[R(p['lat']), R(p['lon'])] for p in g]
+            ae = t.get('aeroway')
+            if ae in ('runway', 'taxiway', 'apron', 'terminal', 'hangar', 'helipad', 'stopway', 'taxilane', 'parking_position', 'control_tower', 'tower'):
+                aero.append([ae, t.get('ref', ''), t.get('width', ''), pts]); continue
             hw = t.get('highway')
             if hw and hw not in ('proposed', 'construction', 'steps', 'elevator', 'platform', 'bus_stop'):
                 roads.append([hw, t.get('lanes'), 1 if t.get('oneway') == 'yes' else 0, 1 if t.get('bridge') == 'yes' else 0, int(t.get('layer', '0') or 0) if str(t.get('layer', '0')).lstrip('-').isdigit() else 0, pts])
@@ -46,7 +49,7 @@ def main():
                 kind = 'wood' if (t.get('natural') in ('wood', 'scrub') or t.get('landuse') == 'forest') else ('pitch' if t.get('leisure') == 'pitch' else 'grass')
                 green.append([kind, pts[:-1]])
         out = os.path.join(ROOT, r['file'].replace('-buildings.json', '-extras.json'))
-        json.dump({'v': 1, 'src': 'OpenStreetMap 기여자 (ODbL)', 'made': time.strftime('%Y-%m-%d'), 'roads': roads, 'green': green, 'trees': trees},
+        json.dump({'v': 1, 'src': 'OpenStreetMap 기여자 (ODbL)', 'made': time.strftime('%Y-%m-%d'), 'roads': roads, 'green': green, 'trees': trees, 'aero': aero},
                   open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
-        print(rid, '도로', len(roads), '녹지', len(green), '나무', len(trees)); time.sleep(5)
+        print(rid, '도로', len(roads), '녹지', len(green), '나무', len(trees), '공항', len(aero)); time.sleep(5)
 if __name__ == '__main__': main()
