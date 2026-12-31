@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v2.1</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.2</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -79,7 +79,6 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
         <button id="bBand" class="ghost">구간 시세</button>
         <button id="bLbl" class="on">이름표</button>
         <button id="bSrc" class="ghost">건물: 오픈맵</button>
-        <button id="bReal" class="ghost">화질: 실사풍</button>
       </div>
       <div class="row" id="tRow" style="margin-top:6px"><span class="flbl">해 시각</span><input id="tSl" type="range" min="5.5" max="20" step="0.25" style="width:150px"><select id="tDay" class="ghost"><option value="today">오늘</option><option value="80">3월 21일 (춘분)</option><option value="172">6월 21일 (하지)</option><option value="266">9월 23일 (추분)</option><option value="355">12월 21일 (동지)</option></select><span id="tLbl" class="flbl" style="min-width:12em"></span></div>
       <div class="row" id="fRow" style="margin-top:6px"><span class="flbl">섹터 시세</span><button class="ghost fb" data-f="new_sale">신축 매매</button><button class="ghost fb" data-f="new_rent">신축 임대</button><button class="ghost fb" data-f="old_sale">구축 매매</button><button class="ghost fb" data-f="old_rent">구축 임대</button>
@@ -290,7 +289,7 @@ float k=clamp(1.0-(vD-250.0)/900.0,0.0,1.0)*smoothstep(0.06,0.3,abs(dot(n,V)));v
 if(abs(n.y)>0.5){alb=vec3(0.50,0.50,0.48)*(0.85+0.3*h);if(vMat>2.5&&h>0.3)alb=mix(vec3(0.40,0.14,0.07),vec3(0.50,0.22,0.10),hsh(vId+5.0));}
 else{vec3 t=vec3(-n.z,0.0,n.x);float u=dot(vPos,t),v=vPos.y;
 #ifdef HAS_D
-k*=clamp(1.5-max(fwidth(u)/1.6,fwidth(v)/3.4)*5.0,0.0,1.0);
+k*=clamp(1.6-max(fwidth(u)/1.6,fwidth(v)/3.4)*8.0,0.0,1.0);
 #endif
 
  if(vMat<0.5){vec3 tint=mix(vec3(0.035,0.09,0.13),vec3(0.05,0.10,0.09),h);if(h>0.72)tint=vec3(0.09,0.08,0.07);
@@ -379,7 +378,7 @@ g*=clamp(0.06/(fwidth(vUV.x)+1e-4),0.0,1.0);
  if(lamp)c=mix(c,vec3(1.0,0.78,0.45)*2.2,uNight);
  gl_FragColor=vec4(tone(c),1.0);}`;
 const FS_SE=HP+`void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.0,255.0,65025.0,16581375.0));e-=e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);gl_FragColor=e;}`;
-let PE,PSE,EXC=[],SWP=[],WALKSNAP=false,EXDATA=null,HASROADS=0,QL=2;try{const q=localStorage.getItem('panama-dapsa-q');if(q!=null)QL=+q}catch(e){}
+let PE,PSE,EXC=[],SWP=[],WALKSNAP=false,EXDATA=null,HASROADS=0,QL=2;
 let farTiles=[],bgBuf=null,bgCount=0;
 let VB=null,PB,PP,PT,PS,PK,bBuf=null,bCount=0,tiles=[],baseTile=null,fbo=null,smF=null,skyBuf=null;
 const SMN=2048;let REAL=true;try{REAL=localStorage.getItem('panama-dapsa-real')!=='0'}catch(e){}
@@ -405,12 +404,21 @@ function buildMesh(){
     b.v0=v.length/11;const c=colorFor(b),rc=c.map(x=>Math.min(1,x*1.06)),H=b.hm+(i%5)*0.05,mt=matFor(b);
     // 같은 자리에 겹쳐 그려진 건물(건물+건물 일부)이 깜빡이지 않도록 벽을 아주 조금씩 안쪽으로
     let rad=4;for(const q of b.rings[0])rad=Math.max(rad,Math.hypot(q[0]-b.cx,q[1]-b.cz));const ss=1-((i%7)*0.035)/rad;
-    const P=(x,y,z,nx,ny,nz,cc)=>v.push(b.cx+(x-b.cx)*ss,y,b.cz+(z-b.cz)*ss,nx,ny,nz,cc[0],cc[1],cc[2],i,mt);
+    const Pm=m=>(x,y,z,nx,ny,nz,cc)=>v.push(b.cx+(x-b.cx)*ss,y,b.cz+(z-b.cz)*ss,nx,ny,nz,cc[0],cc[1],cc[2],i,m),P=Pm(mt),PP_=Pm(1);
     const crown=mt===0&&b.hm>=80,H1=crown?H-Math.min(12,H*0.07):H;
-    const wall=(r,y0,y1)=>{for(let k=0;k<r.length;k++){
+    const wall=(r,y0,y1,Q)=>{Q=Q||P;for(let k=0;k<r.length;k++){
         const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
-        P(a[0],y0,a[1],nx,0,nz,c);P(q[0],y0,q[1],nx,0,nz,c);P(q[0],y1,q[1],nx,0,nz,c);
-        P(a[0],y0,a[1],nx,0,nz,c);P(q[0],y1,q[1],nx,0,nz,c);P(a[0],y1,a[1],nx,0,nz,c);}};
+        Q(a[0],y0,a[1],nx,0,nz,c);Q(q[0],y0,q[1],nx,0,nz,c);Q(q[0],y1,q[1],nx,0,nz,c);
+        Q(a[0],y0,a[1],nx,0,nz,c);Q(q[0],y1,q[1],nx,0,nz,c);Q(a[0],y1,a[1],nx,0,nz,c);}};
+    // 높이에 비해 바닥이 너무 넓으면(저층부 외곽선에 타워 높이만 적힌 경우) 넓은 저층부 + 가는 타워로 나눔 (추정)
+    const A0=Math.abs(area2(b.rings[0]))/2,slim=b.hm>=50&&A0>=1600&&b.hm/Math.sqrt(A0)<5;
+    b.podH=0;b.tr=null;
+    if(slim){const podH=Math.max(10,Math.min(28,b.hm*0.18)),ts=Math.sqrt(Math.max(700,Math.min(1300,A0*0.4))/A0),r0=b.rings[0];
+      const rt=r0.map(q=>[b.cx+(q[0]-b.cx)*ts,b.cz+(q[1]-b.cz)*ts]);b.podH=podH;b.tr=rt;
+      for(const r of b.rings){wall(r,0,podH,PP_);}const t0=triangulate(r0);for(const k of t0)PP_(r0[k][0],podH,r0[k][1],0,1,0,rc);
+      wall(rt,podH,H1);for(const k of t0)P(rt[k][0],H1,rt[k][1],0,1,0,rc);
+      if(crown){const r2=rt.map(q=>[b.cx+(q[0]-b.cx)*0.86,b.cz+(q[1]-b.cz)*0.86]);wall(r2,H1,H);for(const k of t0)P(r2[k][0],H,r2[k][1],0,1,0,rc)}
+    }else
     for(const r of b.rings){
       wall(r,0,H1);const t=triangulate(r);for(const k of t)P(r[k][0],H1,r[k][1],0,1,0,rc);
       if(crown&&r===b.rings[0]){const r2=r.map(q=>[b.cx+(q[0]-b.cx)*0.86,b.cz+(q[1]-b.cz)*0.86]);wall(r2,H1,H);for(const k of t)P(r2[k][0],H,r2[k][1],0,1,0,rc)}
@@ -527,7 +535,7 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;
             acc+=sp[0]+r()*(sp[1]-sp[0])}acc-=l}}}}
   // 옥상 설비
   const tall=B.filter(b=>b.hm>=12).sort((a,b)=>b.hm-a.hm);
-  for(const b of tall){if(nB>=BMAX)break;const p=b.rings[0];const A=Math.abs(area2(p))/2;if(A<200)continue;
+  for(const b of tall){if(nB>=BMAX)break;const p=b.tr||b.rings[0];const A=Math.abs(area2(p))/2;if(A<200)continue;
     let ex=0,ez=0,best=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length],dx=q[0]-p[i][0],dz=q[1]-p[i][1],l=Math.hypot(dx,dz);if(l>best){best=l;ex=dx/l;ez=dz/l}}
     const k=1+(A>800)+(A>2000);const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]);const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
     for(let j=0;j<k;j++)for(let tr=0;tr<12;tr++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0),big=b.hm>=60&&j===0;const Lb=big?6+4*r():3+4*r(),Wb=big?5+3*r():2.5+3*r();
@@ -548,10 +556,14 @@ async function loadNeighbors(){if(QL<1)return;const out=[];
       if(!hm&&name&&r.hname){const nl=name.toLowerCase(),m=r.hname.find(x=>nl.includes(x[0]));if(m)hm=m[1]}
       if(!hm)hm=estFloors(t,A)*3.2;if(hm<20)continue;out.push({p,hm,key:id})}}catch(e){console.warn('이웃 지역',k,e)}}
   if(!out.length)return;const v=[];
-  out.forEach((b,i)=>{const mt=b.hm>=55?0:1,c=[.88,.87,.84],id=-1000-i,P=(x,y,z,nx,nz,ny)=>v.push(x,y,z,nx,ny||0,nz,c[0],c[1],c[2],id,mt);
-    for(let k=0;k<b.p.length;k++){const a=b.p[k],q=b.p[(k+1)%b.p.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
-      P(a[0],0,a[1],nx,nz);P(q[0],0,q[1],nx,nz);P(q[0],b.hm,q[1],nx,nz);P(a[0],0,a[1],nx,nz);P(q[0],b.hm,q[1],nx,nz);P(a[0],b.hm,a[1],nx,nz)}
-    for(const k of triangulate(b.p))P(b.p[k][0],b.hm,b.p[k][1],0,0,1)});
+  out.forEach((b,i)=>{const mt=b.hm>=55?0:1,c=[.88,.87,.84],id=-1000-i,Pm=m=>(x,y,z,nx,nz,ny)=>v.push(x,y,z,nx,ny||0,nz,c[0],c[1],c[2],id,m),P=Pm(mt);
+    const ext=(r,y0,y1,Q)=>{for(let k=0;k<r.length;k++){const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
+      Q(a[0],y0,a[1],nx,nz);Q(q[0],y0,q[1],nx,nz);Q(q[0],y1,q[1],nx,nz);Q(a[0],y0,a[1],nx,nz);Q(q[0],y1,q[1],nx,nz);Q(a[0],y1,a[1],nx,nz)}};
+    const t=triangulate(b.p),A0=Math.abs(area2(b.p))/2;
+    if(b.hm>=50&&A0>=1600&&b.hm/Math.sqrt(A0)<5){let cx=0,cz=0;for(const q of b.p){cx+=q[0];cz+=q[1]}cx/=b.p.length;cz/=b.p.length;
+      const ph=Math.max(10,Math.min(28,b.hm*0.18)),ts=Math.sqrt(Math.max(700,Math.min(1300,A0*0.4))/A0),rt=b.p.map(q=>[cx+(q[0]-cx)*ts,cz+(q[1]-cz)*ts]),Q1=Pm(1);
+      ext(b.p,0,ph,Q1);for(const k of t)Q1(b.p[k][0],ph,b.p[k][1],0,0,1);ext(rt,ph,b.hm,P);for(const k of t)P(rt[k][0],b.hm,rt[k][1],0,0,1)}
+    else{ext(b.p,0,b.hm,P);for(const k of t)P(b.p[k][0],b.hm,b.p[k][1],0,0,1)}});
   bgBuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bgBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);bgCount=v.length/11;dirty=true;
   status($('status').textContent+` · 주변 지역 건물 ${out.length}동`)}
 
@@ -872,8 +884,7 @@ function svPov(){if(!svOn||!pano)return;const n=performance.now();if(n-povT<120)
 // ---------- 자료 파일 저장 ----------
 let DATA=null;
 const QN=['화질: 기본','화질: 실사풍(가볍게)','화질: 실사풍'];REAL=QL>0;
-const setRealBtn=()=>{$('bReal').textContent=QN[QL];$('bReal').classList.toggle('on',QL>0)};setRealBtn();
-$('bReal').onclick=()=>{QL=(QL+2)%3;REAL=QL>0;try{localStorage.setItem('panama-dapsa-q',QL);localStorage.setItem('panama-dapsa-real',REAL?'1':'0')}catch(e){}setRealBtn();resize();if(EXDATA)buildExtras(EXDATA);dirty=true};
+QL=2;REAL=true;
 $('tSl').value=TOD.h;$('tSl').oninput=e=>{TOD.h=+e.target.value;setSun()};
 $('tDay').onchange=e=>{const v=e.target.value;if(v==='today'){const d=new Date();TOD.doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}else TOD.doy=+v;setSun()};
 $('bSrc').textContent=USE_G?'건물: 오픈맵+구글':'건물: 오픈맵';
