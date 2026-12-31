@@ -1,0 +1,29 @@
+name: 답사용 물 위치 자료 만들기
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tools/water_mask.py, .github/workflows/osm-water.yml]
+permissions:
+  contents: write
+concurrency:
+  group: osm-buildings
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow && python tools/water_mask.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add *-water.json
+          if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
+          git commit -m "물 위치 자료 갱신 (오픈스트리트맵 지도 그림)"
+          git pull --rebase origin main
+          git push
