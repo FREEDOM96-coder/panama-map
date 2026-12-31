@@ -1,0 +1,13 @@
+{"run": 1, "jobs": [
+ {"url": "test-dapsa.html?r=clayton", "views": [
+  {"name": "clayton-spot", "js": "document.getElementById('bSpot').click()"},
+  {"name": "clayton-wall-se", "js": "setMode('walk');{const[x,z]=toXZ(8.99686,-79.59156);S.px=x+16.4;S.pz=z-15.9;S.yaw=2.37;S.pitch=0.0;LBDIRTY=true;dirty=true}"},
+  {"name": "clayton-wall-nw", "js": "setMode('walk');{const[x,z]=toXZ(8.99686,-79.59156);S.px=x+16.4;S.pz=z-15.9;S.yaw=-0.77;S.pitch=0.08;LBDIRTY=true;dirty=true}"},
+  {"name": "clayton-sea-nw", "js": "setMode('drone');{const[x,z]=toXZ(8.993,-79.590);S.tx=x;S.tz=z;S.dist=1800;S.dpitch=0.18;S.dyaw=-0.77;LBDIRTY=true;dirty=true}"},
+  {"name": "clayton-hills-w", "js": "setMode('drone');{const[x,z]=toXZ(8.998,-79.600);S.tx=x;S.tz=z;S.dist=2600;S.dpitch=0.15;S.dyaw=-1.57;LBDIRTY=true;dirty=true}"},
+  {"name": "clayton-start", "js": "setMode('walk');{const[x,z]=toXZ(9.00425,-79.57057);S.px=x;S.pz=z;S.yaw=-1.6;S.pitch=0.02;LBDIRTY=true;dirty=true}"}
+ ]},
+ {"url": "test-dapsa.html?r=avenida-balboa", "views": [
+  {"name": "balboa-check", "js": "setMode('drone');S.dist=900;S.dpitch=0.25;LBDIRTY=true;dirty=true"}
+ ]}
+]}
