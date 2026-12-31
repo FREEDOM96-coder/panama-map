@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v2.4</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.5</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -131,6 +131,8 @@ const REGIONS={
  'clayton':{terrain:'clayton-terrain.json',spots:[{ko:'미라플로레스 갑문',lat:8.9967,lon:-79.5913,dist:640,pitch:0.30,yaw:2.37}],ko:'클레이턴·지식의 도시',bbox:{s:8.99,w:-79.595,n:9.015,e:-79.565},c:[9.0025,-79.58],start:[9.00425, -79.57057],view:[9.00425, -79.57057],file:'clayton-buildings.json',cache:'panama-dapsa-clayton-v1',
   hid:{},hpt:[],src:'Encuentra24 2026년 10~12월 확인 게시 호가',bands:{"s3":{"label":"매매 $30만~50만","n":7,"price":340000,"ppm":2129,"area":170},"s4":{"label":"매매 $50만~100만","n":4,"price":622500,"ppm":2366,"area":273},"r1":{"label":"월세 $1.5천 미만","n":2,"price":1150,"ppm":11.9,"area":98},"r2":{"label":"월세 $1.5천~3천","n":5,"price":2600,"ppm":11.2,"area":233},"r3":{"label":"월세 $3천 이상","n":4,"price":4500,"ppm":14.2,"area":308}},sectors:[{"id":"Z1","ko":"클레이턴 아파트 단지 전체","en":"단지별 위치 자료가 부족해 지역 전체를 한 섹터로 묶었어요","zone":true,"a":[[9.004248,-79.570574,"클레이턴 아파트 단지 전체",null,99999]],"list":["Canal View (2010 추정)","Clayton Park (2012 추정)","Clayton Point (2013 추정)","Clayton Tower (2013 추정)","Clayton Village (2013 추정)","Embassy Club (2008 추정)","Embassy Village (2015 추정)"],"new_sale":null,"new_rent":null,"old_sale":{"n":13,"ppm":2157.0,"price":395000,"area":177,"ppmMin":1844.0,"ppmMax":3641.5,"period":"1y","blds":["Clayton Park","Clayton Point","Embassy Club"]},"old_rent":{"n":10,"ppm":11.6,"price":2875,"area":233,"ppmMin":9.4,"ppmMax":15.4,"period":"1y","blds":["Canal View","Clayton Park","Clayton Tower","Clayton Village","Embassy Club","Embassy Village"]}}],
   hname:[]},
+ 'tocumen':{ko:'토쿠멘 국제공항',noprice:true,bbox:{s:9.050,w:-79.412,n:9.095,e:-79.358},c:[9.0725,-79.385],start:[9.0655,-79.3912],view:[9.0672,-79.3862],file:'tocumen-buildings.json',cache:'panama-dapsa-tocumen-v1',hid:{},hpt:[],src:'',bands:null,sectors:[],hname:[],
+  spots:[{ko:'터미널·활주로',lat:9.0680,lon:-79.3840,dist:1100,pitch:0.30,yaw:1.35}]},
  'panama-pacifico':{ko:'파나마 퍼시픽',bbox:{s:8.9,w:-79.62,n:8.93,e:-79.585},c:[8.915,-79.6025],start:[8.9089, -79.59149],view:[8.9089, -79.59149],file:'pacifico-buildings.json',cache:'panama-dapsa-pacifico-v1',
   hid:{},hpt:[],src:'Encuentra24 2026년 10~12월 확인 게시 호가',bands:{"s1":{"label":"매매 $20만 미만","n":2,"price":160000,"ppm":2160,"area":76},"s2":{"label":"매매 $20만~30만","n":7,"price":215000,"ppm":2200,"area":99},"s3":{"label":"매매 $30만~50만","n":2,"price":380000,"ppm":2337,"area":164},"r1":{"label":"월세 $1.5천 미만","n":3,"price":1000,"ppm":9.2,"area":120},"r2":{"label":"월세 $1.5천~3천","n":2,"price":1600,"ppm":25.0,"area":71}},sectors:[{"id":"Z1","ko":"우드랜즈·하워드 아파트 단지 전체","en":"단지별 위치 자료가 부족해 지역 전체를 한 섹터로 묶었어요","zone":true,"a":[[8.9089,-79.591491,"우드랜즈·하워드 아파트 단지 전체",null,99999]],"list":["Centriqo (2023 추정)","Explora (2021 추정)","Madeira (2016 추정)","Midrise (2015 추정)","Parterre (2024)","River Valley (2019 추정)","Soleo (2017 추정)"],"new_sale":{"n":9,"ppm":2578.0,"price":215000,"area":90,"ppmMin":1741.6,"ppmMax":2709.7,"period":"1y","blds":["Explora","Madeira","Parterre","River Valley","Soleo"]},"new_rent":{"n":3,"ppm":16.3,"price":1500,"area":91,"ppmMin":10.4,"ppmMax":33.7,"period":"1y","blds":["Centriqo","Parterre","River Valley"]},"old_sale":{"n":2,"ppm":1763.0,"price":229000,"area":130,"ppmMin":1642.1,"ppmMax":1884.6,"period":"1y","blds":["Midrise"]},"old_rent":{"n":2,"ppm":8.8,"price":1100,"area":125,"ppmMin":8.3,"ppmMax":9.2,"period":"1y","blds":["Midrise"]}}],
   hname:[]}
@@ -404,6 +406,18 @@ g*=clamp(0.06/(fwidth(vUV.x)+1e-4),0.0,1.0);
   alb=vCol*(0.85+0.3*n2(vPos.xz*0.7));alb=mix(alb,alb*0.68,g);}
  else if(kd<3.5){alb=vCol*(0.75+0.5*n2(vPos.xz*0.15))*(0.9+0.2*n2(vPos.xz*1.3));}
  else if(kd>6.5&&kd<7.5){refl=0.8;}else if(kd>5.5&&kd<6.5){refl=0.35;}
+ else if(kd>16.5&&kd<17.5){float u=vUV.x,v=abs(vUV.y),W=vK.y,L=vK.z,ue=min(u,L-u),m=0.0;m=max(m,step(abs(v-(W*0.5-1.5)),0.45));m=max(m,step(v,0.45)*step(fract(u/50.0),0.6)*step(60.0,ue));
+  m=max(m,step(6.0,ue)*step(ue,36.0)*step(v,W*0.5-3.0)*step(0.5,fract(v/3.6)));m=max(m,step(abs(ue-150.0),11.0)*step(abs(v-6.5),2.2));m=max(m,step(abs(ue-300.0),9.0)*step(abs(v-5.5),1.4));
+#ifdef HAS_D
+  m*=clamp(1.6-fwidth(u)*0.35,0.0,1.0);
+#endif
+  alb=mix(vCol*(0.85+0.3*n2(vPos.xz*0.35)),vec3(0.86,0.86,0.83),m*0.92);}
+ else if(kd>17.5&&kd<18.5){float v=abs(vUV.y);alb=mix(vCol*(0.85+0.3*n2(vPos.xz*0.35)),vec3(0.78,0.62,0.12),step(v,0.3)*0.9);}
+ else if(kd>20.5&&kd<21.5){alb=vCol;if(vUV.y<-1.1)alb=vec3(0.70,0.71,0.72);float wl=step(abs(vUV.y-0.75),0.22)*step(fract(vUV.x/0.55),0.5);
+#ifdef HAS_D
+  wl*=clamp(1.5-fwidth(vUV.x)*2.5,0.0,1.0);
+#endif
+  alb=mix(alb,vec3(0.05,0.06,0.08),wl);refl=0.12;}
  else if(kd>3.5&&kd<4.5){alb=vCol*(0.70+0.55*n2(vPos.xz*0.9+vec2(vPos.y*1.1)))*(0.62+0.38*(n.y*0.5+0.5));}
  else if(kd>10.5&&kd<11.5){vec2 cl=floor(vUV),f=fract(vUV);float hh=hsh(cl.x*13.1+cl.y*71.7+vK.y*3.31);
   vec3 pc=hh<0.14?vec3(0.10,0.22,0.48):hh<0.26?vec3(0.55,0.10,0.08):hh<0.36?vec3(0.12,0.38,0.22):hh<0.46?vec3(0.80,0.42,0.10):hh<0.58?vec3(0.62,0.63,0.62):hh<0.66?vec3(0.85,0.85,0.82):hh<0.74?vec3(0.08,0.36,0.42):hh<0.82?vec3(0.45,0.28,0.16):hh<0.90?vec3(0.78,0.66,0.15):vec3(0.06,0.08,0.18);
@@ -684,6 +698,44 @@ function drawCars(MVP,e){if(!CINST||!CARN||!CARB)return;const P=PC,A=P.a;gl.useP
   gl.bindBuffer(gl.ARRAY_BUFFER,CARB);const ia=[['aP01',4,0],['aP23',4,16],['aCum',4,32],['aYP',4,48],['aIC',4,64]].filter(([n])=>A[n]!==undefined&&A[n]>=0);
   for(const[n,s,o]of ia){gl.enableVertexAttribArray(A[n]);gl.vertexAttribPointer(A[n],s,gl.FLOAT,false,80,o);CINST.vertexAttribDivisorANGLE(A[n],1)}
   CINST.drawArraysInstancedANGLE(gl.TRIANGLES,0,CARTN,CARN);for(const[n]of ia)CINST.vertexAttribDivisorANGLE(A[n],0)}
+// ---------- 공항: 활주로·유도로·계류장·비행기 (비행기는 일반형 흰색, 항공사 표시 없음) ----------
+function tube(G,st,f,s,cx,cz,y0,col,kind){const N=8,R=[];for(const[u,r,dy]of st){const ring=[];for(let k=0;k<N;k++){const a=k/N*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
+      ring.push([cx+f[0]*u+s[0]*ca*r,y0+dy+sa*r,cz+f[1]*u+s[1]*ca*r,[s[0]*ca,sa,s[1]*ca],sa*r])}R.push(ring)}
+  for(let i=0;i<R.length-1;i++)for(let k=0;k<N;k++){const a=R[i][k],b=R[i][(k+1)%N],c=R[i+1][(k+1)%N],d=R[i+1][k],q=G.base(),U=[st[i][0],st[i][0],st[i+1][0],st[i+1][0]];
+    [a,b,c,d].forEach((p,j)=>G.vt(p[0],p[1],p[2],p[3],col,U[j],p[4],kind));G.i.push(q,q+1,q+2,q,q+2,q+3)}}
+function slab(G,pts,y,th,col,kind){const s=G.base(),n=pts.length;for(const p of pts)G.vt(p[0],p[1]+th/2,p[2],[0,1,0],col,0,0,kind);for(const p of pts)G.vt(p[0],p[1]-th/2,p[2],[0,-1,0],col,0,0,kind);
+  for(let k=1;k<n-1;k++){G.i.push(s,s+k,s+k+1,s+n,s+n+k+1,s+n+k)}
+  for(let k=0;k<n;k++){const a=pts[k],b=pts[(k+1)%n],q=G.base(),dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1;
+    [[a,th/2],[b,th/2],[b,-th/2],[a,-th/2]].forEach(([p,o])=>G.vt(p[0],p[1]+o,p[2],[dz/l,0,-dx/l],col,0,0,kind));G.i.push(q,q+1,q+2,q,q+2,q+3)}}
+function plane(G,x,z,fx,fz,big,r){const L=big?63:38,R=big?2.95:1.98,SP=big?60:35.8,TH_=big?17.5:12,yc=R+(big?2.4:1.5),s=[-fz,fx],f=[fx,fz];
+  const W=[0.93,0.93,0.92],TC=[[0.10,0.22,0.52],[0.62,0.10,0.10],[0.08,0.42,0.45],[0.06,0.10,0.25],[0.10,0.40,0.18],[0.85,0.45,0.10]][(r()*6)|0];
+  const P=(u,v,y)=>[x+fx*u+s[0]*v,y,z+fz*u+s[1]*v];
+  tube(G,[[-L/2,R*0.3,R*0.6],[-L/2+L*0.17,R*0.92,R*0.12],[-L/2+L*0.25,R,0],[L/2-L*0.12,R,0],[L/2-L*0.04,R*0.72,-R*0.12],[L/2,R*0.12,-R*0.2]],f,s,x,z,yc,W,21);
+  const wy=yc-R*0.55,ru=L*0.08,rc=L*0.2,sw=SP*0.22;for(const sd of[1,-1]){const tip=SP/2;
+    slab(G,[P(ru,sd*R*0.9,wy),P(ru-rc,sd*R*0.9,wy),P(ru-rc*0.25-sw-rc*0.3,sd*tip,wy+tip*0.06),P(ru-sw,sd*tip,wy+tip*0.06)].map(p=>[p[0],p[1],p[2]]),0,0.5,W,8);
+    const eu=ru+(big?3:2),ev=sd*SP*(big?0.31:0.33),er=big?1.5:0.95;tube(G,[[eu-(big?5:3.6),er*0.85,0],[eu,er,0],[eu+0.4,er*0.9,0]],f,s,x+s[0]*ev,z+s[1]*ev,wy-er*0.9,[0.82,0.83,0.84],8);
+    const hs=SP*0.17;slab(G,[P(-L/2+L*0.1,sd*R*0.4,yc+R*0.35),P(-L/2+L*0.02,sd*R*0.4,yc+R*0.35),P(-L/2-1,sd*hs,yc+R*0.5),P(-L/2+L*0.035,sd*hs,yc+R*0.5)],0,0.35,W,8)}
+  const fin=[P(-L/2+L*0.16,0,yc+R*0.7),P(-L/2+L*0.01,0,yc+R*0.7),P(-L/2-0.5,0,TH_),P(-L/2+L*0.07,0,TH_)];
+  const fs=G.base();for(const sd of[1,-1])for(const p of fin)G.vt(p[0]+s[0]*0.2*sd,p[1],p[2]+s[1]*0.2*sd,[s[0]*sd,0,s[1]*sd],TC,0,0,8);G.i.push(fs,fs+1,fs+2,fs,fs+2,fs+3,fs+4,fs+6,fs+5,fs+4,fs+7,fs+6)}
+function buildAero(G,X){const A=X.aero||[];if(!A.length)return 0;let np=0;const r=rng(9090),D2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const rw={};for(const a of A)if(a[0]==='runway')(rw[a[1]||'?']=rw[a[1]||'?']||[]).push(a);
+  for(const ref in rw){const segs=rw[ref].map(a=>a[3].map(q=>toXZ(q[0],q[1]))),w=parseFloat(rw[ref][0][2])||45;let P=segs.shift(),grow=true;
+    while(grow&&segs.length){grow=false;for(let k=0;k<segs.length;k++){const q=segs[k],e=P[P.length-1],b=P[0];
+      if(D2(q[0],e)<3)P=P.concat(q.slice(1));else if(D2(q[q.length-1],e)<3)P=P.concat(q.slice(0,-1).reverse());else if(D2(q[q.length-1],b)<3)P=q.slice(0,-1).concat(P);else if(D2(q[0],b)<3)P=q.slice(1).reverse().concat(P);else continue;segs.splice(k,1);grow=true;break}}
+    P=dens(P,60);const c=cumL(P);strip(G,P,c,-w/2-7.5,w/2+7.5,0.10,3,[0.36,0.36,0.34]);strip(G,P,c,-w/2,w/2,0.14,17,[0.19,0.19,0.20],w,c[c.length-1])}
+  for(const a of A){const pts=a[3].map(q=>toXZ(q[0],q[1]));if(pts.length<2)continue;
+    if(a[0]==='taxiway'||a[0]==='taxilane'){const w=parseFloat(a[2])||(a[0]==='taxiway'?23:15),P=dens(pts,40);strip(G,P,cumL(P),-w/2,w/2,0.12,18,[0.23,0.23,0.23],w,0)}
+    else if(a[0]==='apron'||a[0]==='helipad'){let R2=pts.slice();if(D2(R2[0],R2[R2.length-1])<0.5)R2.pop();if(R2.length<3)continue;if(area2(R2)<0)R2.reverse();const s=G.base();
+      for(const q of R2)G.vt(q[0],0.09,q[1],[0,1,0],[0.55,0.55,0.53],q[0],q[1],12,0,-99);for(const k of triangulate(R2))G.i.push(s+k)}
+    else if(a[0]==='stopway'){const P=dens(pts,40);strip(G,P,cumL(P),-22,22,0.11,3,[0.28,0.28,0.27])}}
+  // 비행기: 주기장 선 끝(건물 쪽)에 기수
+  const stands=A.filter(a=>a[0]==='parking_position').map(a=>a[3].map(q=>toXZ(q[0],q[1]))).filter(p=>p.length>=2);
+  const ctr=B.map(b=>[b.cx,b.cz]),near=p=>{let m=1e9;for(const c of ctr){const d=(c[0]-p[0])**2+(c[1]-p[1])**2;if(d<m)m=d}return m};
+  const mids=stands.map(p=>[(p[0][0]+p[p.length-1][0])/2,(p[0][1]+p[p.length-1][1])/2]);
+  stands.forEach((p,i)=>{if(r()<0.25)return;let a=p[0],b=p[p.length-1];if(near(a)<near(b)){const t=a;a=b;b=t}const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,fx=dx/l,fz=dz/l;
+    let gap=1e9;mids.forEach((m,j)=>{if(j!==i)gap=Math.min(gap,D2(m,mids[i]))});const big=gap>75&&r()<0.4,L=big?63:38;
+    plane(G,b[0]-fx*(L/2+4),b[1]-fz*(L/2+4),fx,fz,big,r);np++});
+  return np}
 const CARC=[[0.78,0.78,0.76],[0.80,0.80,0.80],[0.52,0.53,0.55],[0.30,0.31,0.33],[0.04,0.04,0.05],[0.05,0.05,0.06],[0.42,0.05,0.04],[0.05,0.12,0.32],[0.55,0.48,0.36]];
 function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;CARI=[];HASANIM=false;const LMAX=[400,700,1600][QL];SWP=[];const occ=new Set(),TMAX=[1500,2500,6500][QL],CMAX=[600,900,2600][QL],BMAX=[800,1200,3200][QL];
   const free=(x,z)=>buildingAt(x,z)<0;
@@ -696,6 +748,7 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;
     const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
     for(let n=0,tries=0;n<want&&tries<want*4&&nT<TMAX;tries++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);if(inPoly(x,z,p)&&plantOK(x,z,6)){tree(G,x,z,0.8+0.5*r(),r);n++;nT++}}}
   // 오픈스트리트맵에 찍힌 나무
+  window.DAPSA_PLANES=buildAero(G,X);
   for(const [la,lo] of X.trees||[]){if(nT>=TMAX)break;const [x,z]=toXZ(la,lo);if(plantOK(x,z,4)){tree(G,x,z,0.8+0.4*r(),r);nT++}}
   // 도로·보도·길가 나무·차
   const roads=(X.roads||[]).slice().sort((a,b)=>(RRANK[a[0]]||0)-(RRANK[b[0]]||0));
@@ -1089,6 +1142,7 @@ QL=2;REAL=true;
 $('tSl').value=TOD.h;$('tSl').oninput=e=>{TOD.h=+e.target.value;setSun()};
 $('tDay').onchange=e=>{const v=e.target.value;if(v==='today'){const d=new Date();TOD.doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}else TOD.doy=+v;setSun()};
 $('bAnim').onclick=()=>{ANIM=!ANIM;$('bAnim').textContent='움직임: '+(ANIM?'켜짐':'멈춤');dirty=true};
+if(R.noprice){$('bBand').hidden=true;$('fRow').style.display='none'}
 if(R.spots){const sp=R.spots[0];$('bSpot').hidden=false;$('bSpot').textContent=sp.ko+' 보기';
   $('bSpot').onclick=()=>{setMode('drone');const[x,z]=toXZ(sp.lat,sp.lon);S.tx=x;S.tz=z;S.dist=sp.dist;S.dpitch=sp.pitch;S.dyaw=sp.yaw;LBDIRTY=true;try{svSync(true)}catch(e){}dirty=true}}
 $('bSrc').textContent=USE_G?'건물: 오픈맵+구글':'건물: 오픈맵';
