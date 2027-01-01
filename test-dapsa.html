@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v2.7</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.8</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -83,7 +83,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
         <button id="bAnim" class="ghost">움직임: 켜짐</button>
       </div>
       <div class="row" id="tRow" style="margin-top:6px"><span class="flbl">해 시각</span><input id="tSl" type="range" min="5.5" max="20" step="0.25" style="width:150px"><select id="tDay" class="ghost"><option value="today">오늘</option><option value="80">3월 21일 (춘분)</option><option value="172">6월 21일 (하지)</option><option value="266">9월 23일 (추분)</option><option value="355">12월 21일 (동지)</option></select><span id="tLbl" class="flbl" style="min-width:12em"></span></div>
-      <div class="row" id="fRow" style="margin-top:6px"><span class="flbl">섹터 시세</span><button class="ghost fb" data-f="new_sale">신축 매매</button><button class="ghost fb" data-f="new_rent">신축 임대</button><button class="ghost fb" data-f="old_sale">구축 매매</button><button class="ghost fb" data-f="old_rent">구축 임대</button>
+      <div class="row" id="fRow" style="margin-top:6px"><span class="flbl">섹터 시세</span><button class="ghost fb" data-f="new_sale">신축 매매</button><button class="ghost fb" data-f="new_rent">신축 임대</button><button class="ghost fb" data-f="old_sale">구축 매매</button><button class="ghost fb" data-f="old_rent">구축 임대</button><button class="ghost" id="bBase">동네 기준선</button>
         <button id="bSave" class="ghost" hidden>자료 파일 저장</button>
       </div>
       <div id="floorRow" hidden>눈높이 <span id="fl">0층 (길)</span> <input id="floor" type="range" min="0" max="75" value="0"></div>
@@ -1089,6 +1089,23 @@ function recolor(){
 }
 function setFilter(f){FILT=FILT===f?null:f;document.querySelectorAll('.fb').forEach(b=>{const on=b.dataset.f===FILT;b.classList.toggle('on',on);b.classList.toggle('ghost',!on)});recolor();if(FILT&&S.mode==='drone'){const [x,z]=toXZ(R.view[0],R.view[1]);S.tx=x;S.tz=z;S.dist=Math.max(S.dist,1250);S.dpitch=Math.max(S.dpitch,1.05);dirty=true}$('card').hidden=true}
 document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+// ---------- 동네 기준선: 실제 거래가(중개사 협회 거래 시스템)·신축 분양가(시장조사) — 동네(행정구역) 평균 ----------
+const BSRC={mls:'<a href="https://www.laestrella.com.pa/binrepository/estad-mls-i-semestre-mls-2026-presentac_181-13959463_20260715124222.pdf" target="_blank" rel="noopener">ACOBIR 거래 시스템(Xposure MLS) 2026년 1~6월 보고서</a>',
+  pri:'<a href="https://www.prensa.com/economia/la-venta-de-viviendas-nuevas-cayo-casi-40-en-panama-durante-2025/" target="_blank" rel="noopener">4S Real Estate 신축 조사(라 프렌사 2026-07-15 보도)</a>'};
+const BCITY={s:1726,s0:1756,r:12.57,r0:11.54},BBV={dong:'벨라비스타',mls:{s:1405,s0:1687,r:12.18,r0:11.35},pri:3782},BSF={dong:'산프란시스코',mls:{s:1759,s0:1687,r:12.73,r0:11.52},pri:3673},BJD={dong:'후안 디아스',mls:{s:2587,s0:2110,r:14.17,r0:13.49},pri:3723};
+const BASE={'punta-pacifica':BSF,'san-francisco':BSF,'avenida-balboa':BBV,'el-cangrejo':BBV,'costa-del-este':BJD,'santa-maria':BJD,
+  'casco-viejo':{dong:'산타아나(카스코 안티구오)',pri:4626,city:1},'clayton':{dong:'안콘',pri:4275,city:1},'panama-pacifico':{dong:'베라크루스(파나마 퍼시픽)',pri:4439}};
+function baseHTML(S){const B=BASE[RID];if(!B)return'';const m=B.mls||(B.city?BCITY:null),f$=v=>'$'+Math.round(v).toLocaleString(),
+    cmp=(mine,base,rent)=>mine?`${rent?'$'+mine.ppm:f$(mine.ppm)} <span style="opacity:.75">(${(mine.ppm/base-1)>=0?'+':''}${Math.round((mine.ppm/base-1)*100)}%)</span>`:'<span style="opacity:.6">-</span>';
+  const rows=[`<tr><td>신축 분양가</td><td>${f$(B.pri)}</td><td>${S?cmp(S.new_sale,B.pri):''}</td></tr>`];
+  if(m){rows.push(`<tr><td>중고 실거래(매매)</td><td>${f$(m.s)}<div style="font-size:11px;opacity:.7">작년 ${f$(m.s0)}</div></td><td>${S?cmp(S.old_sale,m.s):''}</td></tr>`);
+    rows.push(`<tr><td>중고 실거래(월세)</td><td>$${m.r}<div style="font-size:11px;opacity:.7">작년 $${m.r0}</div></td><td>${S?cmp(S.old_rent||S.new_rent,m.r,1):''}</td></tr>`)}
+  return`<h3 style="margin:12px 0 4px;font-size:15px">동네 기준선 · ${esc(B.dong)} 평균</h3>
+  <table><tr><th>구분</th><th>㎡당</th><th>${S?'이 섹터 호가 (차이)':''}</th></tr>${rows.join('')}</table>
+  ${!m?'<div class="src">이 동네의 중고 실거래 통계는 공개 보고서에 없어요.</div>':B.mls?'':'<div class="src">중고 실거래는 동네 자료가 없어 파나마시티 전체 평균이에요.</div>'}
+  <div class="src">실거래 평균은 동네 전체 중고 아파트(오래된 건물 포함)라 섹터 호가보다 낮게 나오는 게 보통이에요. 같은 집 기준으로는 매물가에서 평균 6%(월세 3%) 깎여 거래됐고, 매매는 팔리기까지 평균 224일 걸렸어요.</div>
+  <div class="src">출처: ${m?BSRC.mls+' · ':''}${BSRC.pri}</div>`}
+function baseCard(){const c=$('card');$('bandp').hidden=true;c.innerHTML=`<h2>${esc(R.ko)} 시세 기준선</h2>${baseHTML(null)}<div class="btns"><button id="cX" class="ghost">닫기</button></div>`;c.hidden=false;$('cX').onclick=()=>{c.hidden=true}}
 function secCard(S){
   const c=$('card');$('bandp').hidden=true;
   const row=f=>{const d=S[f];if(!d)return`<tr><td>${FNAME[f]}</td><td colspan="4" style="opacity:.7">자료 없음</td></tr>`;const rent=f.endsWith('rent');
@@ -1099,6 +1116,7 @@ function secCard(S){
   c.innerHTML=`<h2>${esc(S.ko)}</h2><div class="src">${esc(S.en)}</div>
   <table><tr><th>구분</th><th>표본</th><th>㎡당</th><th>중간가</th><th>면적</th></tr>${['new_sale','new_rent','old_sale','old_rent'].map(row).join('')}</table>
   <div class="src" style="margin-top:6px">임대는 ㎡당 월세, 중간가는 중간 월세예요. 건물(준공연도): ${esc(blds)}</div>
+  ${baseHTML(S)}
   ${est?'<div class="src">"추정" 준공연도는 아직 공개 자료로 확인하지 못한 값이라, 신축·구축 구분이 바뀔 수 있어요.</div>':''}${S.zone?'<div class="src">이 지역은 지도에 단지 이름이 적어서, 지역 전체를 한 섹터로 묶었어요.</div>':''}
   ${any?'<div class="src">* 당해지역 표본부족(3건미만): 참고만 하세요.</div>':''}${p3?'<div class="src">일부 칸은 최근 1년 표본이 부족해 최근 3년 게시분까지 포함했어요.</div>':''}
   <div class="src">${R.src||'Encuentra24'} 기준 · 같은 집 중복 등록은 하나로 계산 · 실거래가 아님 · 개별 매물 정보는 표시하지 않음</div>
@@ -1196,6 +1214,7 @@ $('tSl').value=TOD.h;$('tSl').oninput=e=>{TOD.h=+e.target.value;setSun()};
 $('tDay').onchange=e=>{const v=e.target.value;if(v==='today'){const d=new Date();TOD.doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5)}else TOD.doy=+v;setSun()};
 $('bAnim').onclick=()=>{ANIM=!ANIM;$('bAnim').textContent='움직임: '+(ANIM?'켜짐':'멈춤');dirty=true};
 if(R.noprice){$('bBand').hidden=true;$('fRow').style.display='none'}
+$('bBase').onclick=baseCard;if(!BASE[RID])$('bBase').hidden=true;
 if(R.spots){const sp=R.spots[0];$('bSpot').hidden=false;$('bSpot').textContent=sp.ko+' 보기';
   $('bSpot').onclick=()=>{setMode('drone');const[x,z]=toXZ(sp.lat,sp.lon);S.tx=x;S.tz=z;S.dist=sp.dist;S.dpitch=sp.pitch;S.dyaw=sp.yaw;LBDIRTY=true;try{svSync(true)}catch(e){}dirty=true}}
 $('bSrc').textContent=USE_G?'건물: 오픈맵+구글':'건물: 오픈맵';
