@@ -1,38 +1,29 @@
 {
- "run": 3,
+ "run": 4,
  "jobs": [
   {
-   "url": "test-dapsa.html?r=clayton",
+   "url": "test-dapsa.html?r=casco-viejo",
    "views": [
     {
-     "name": "v26-cocoli",
-     "js": "setMode('drone');{const[x,z]=toXZ(8.981,-79.5885);S.tx=x;S.tz=z;}S.dist=800;S.dpitch=0.28;S.dyaw=-0.77;LBDIRTY=true;dirty=true"
+     "name": "v27-ancon",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.9560,-79.5420);S.tx=x;S.tz=z;}S.dist=1500;S.dpitch=0.16;S.dyaw=-1.9;LBDIRTY=true;dirty=true"
     },
     {
-     "name": "v26-americas",
-     "js": "setMode('drone');{const[x,z]=toXZ(8.9436,-79.5640);S.tx=x;S.tz=z;}S.dist=900;S.dpitch=0.12;S.dyaw=-2.4;LBDIRTY=true;dirty=true"
-    },
-    {
-     "name": "v26-centenario",
-     "js": "setMode('drone');{const[x,z]=toXZ(9.031,-79.6352);S.tx=x;S.tz=z;}S.dist=900;S.dpitch=0.1;S.dyaw=-2.3;LBDIRTY=true;dirty=true"
-    },
-    {
-     "name": "v26-locks-night",
-     "js": "TOD.h=19.25;setSun();document.getElementById('bSpot').click()",
-     "wait": 3000
+     "name": "v27-casco-americas",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.950,-79.548);S.tx=x;S.tz=z;}S.dist=1700;S.dpitch=0.12;S.dyaw=-2.2;LBDIRTY=true;dirty=true"
     }
    ]
   },
   {
-   "url": "test-dapsa.html?r=tocumen",
+   "url": "test-dapsa.html?r=punta-pacifica",
    "views": [
     {
-     "name": "v26-tocumen",
-     "js": "document.getElementById('bSpot').click()"
+     "name": "v27-jw-sail",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.97538,-79.50713);S.tx=x;S.tz=z;}S.dist=700;S.dpitch=0.12;S.dyaw=-2.6;LBDIRTY=true;dirty=true"
     },
     {
-     "name": "v26-tocumen-walk",
-     "js": "setMode('walk');{const[x,z]=toXZ(9.0668,-79.3868);S.px=x;S.pz=z;S.yaw=1.2;S.pitch=0.02;LBDIRTY=true;dirty=true}"
+     "name": "v27-ff-twist",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.98291,-79.51839);S.tx=x;S.tz=z;}S.dist=520;S.dpitch=0.1;S.dyaw=-0.6;LBDIRTY=true;dirty=true"
     }
    ]
   },
@@ -40,13 +31,12 @@
    "url": "test-dapsa.html?r=avenida-balboa",
    "views": [
     {
-     "name": "v26-balboa-walk",
-     "js": "setMode('walk');S.pitch=0.03;LBDIRTY=true;dirty=true"
+     "name": "v27-bicsa-gold",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.97629,-79.52253);S.tx=x;S.tz=z;}S.dist=600;S.dpitch=0.12;S.dyaw=0.9;LBDIRTY=true;dirty=true"
     },
     {
-     "name": "v26-balboa-night",
-     "js": "TOD.h=19.5;setSun();setMode('drone');S.dist=420;S.dpitch=0.3;LBDIRTY=true;dirty=true",
-     "wait": 3000
+     "name": "v27-balboa-walk",
+     "js": "setMode('walk');S.pitch=0.03;LBDIRTY=true;dirty=true"
     }
    ]
   }

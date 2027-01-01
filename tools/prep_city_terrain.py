@@ -41,7 +41,7 @@ def main(rid):
                 vals = [Z[idx(p, q)] for q in range(max(0, j - r), min(ny, j + r + 1)) for p in range(max(0, i - r), min(nx, i + r + 1)) if not WAT[idx(p, q)]]
                 if vals: O[k] = f(vals)
         return O
-    Z = filt(filt(Z, 3, min), 3, max)  # 열림: 좁은 솟음(건물·나무 무리) 제거
+    Z = filt(filt(Z, 1, min), 1, max)  # 열림(반경 45m): 한두 칸짜리 솟음만 제거 — 2000년 측량이라 고층 타워 영향은 작음
     for k in range(N):
         if WAT[k]: Z[k] = LV[k]
     for _ in range(3):

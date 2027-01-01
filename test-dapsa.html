@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v2.6</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.7</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -139,6 +139,7 @@ const REGIONS={
 };
 const RID=(new URLSearchParams(location.search).get('r')||'punta-pacifica').toLowerCase();
 const R=REGIONS[RID]||REGIONS['punta-pacifica'];
+if(!R.terrain&&RID!=='tocumen'&&REGIONS[RID])R.terrain=RID+'-terrain.json';
 const BBOX=R.bbox;
 const LAT0=R.c[0],LON0=R.c[1];
 const KX=111320*Math.cos(LAT0*Math.PI/180),KZ=110574;
@@ -229,6 +230,9 @@ function estFloors(t,area){const tall=/apartments|residential|hotel|office/.test
 // ---------- 건물 모델 ----------
 let B=[],GRID=new Map(),GC=40;
 const gkey=(i,j)=>i+','+j;
+// 대표 타워: 높이는 공개 자료(CTBUH 고층건물 자료·위키백과), 모양은 잘 알려진 특징만 단순화
+const LMSRC='공개 높이 자료(CTBUH·위키백과)';
+const LMT=[{n:'F&F Tower',h:233,tw:360},{n:'JW Marriott Panama',h:284,sail:1},{n:'BICSA',h:267,gold:1},{n:'PH The Point',h:266},{n:'P.H. Vitri',h:275},{n:'O2 Ocean Two',h:273},{n:'P.H. Rivage',h:233}];
 function buildModel(list){
   B=[];GRID=new Map();
   for(const [id,name,lv,h,t,rings,osmId] of list){
@@ -249,6 +253,7 @@ function buildModel(list){
     let srcTxt=null;const hk=H_ID[id]||(osmId!=null&&H_ID[osmId]);if(hk){[hm,fl,srcTxt]=hk;src='db'}
     else if(src==='est'&&name){const nl=name.toLowerCase(),m=H_NAME.find(k=>nl.includes(k[0]));if(m){hm=m[1];fl=m[2];src='db';srcTxt=SB}}
     B.push({id,name,t,rings:rs,area,cx,cz,hm,fl,src,srcTxt});
+    const lm=name&&LMT.find(k=>name===k.n||name.includes(k.n));if(lm){const b=B[B.length-1];b.hm=lm.h;b.src='db';b.srcTxt=LMSRC;b.shape=lm}
   }
   B.forEach((b,i)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;b.rings.forEach(r=>r.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}));
     for(let gi=Math.floor(x0/GC);gi<=Math.floor(x1/GC);gi++)for(let gj=Math.floor(z0/GC);gj<=Math.floor(z1/GC);gj++){const k=gkey(gi,gj);if(!GRID.has(k))GRID.set(k,[]);GRID.get(k).push(i)}});
@@ -304,8 +309,8 @@ else{vec3 t=vec3(-n.z,0.0,n.x);float u=dot(vPos,t),v=vPos.y;
 k*=clamp(1.6-max(fwidth(u)/1.6,fwidth(v)/3.4)*8.0,0.0,1.0);
 #endif
 
- if(vMat<0.5){vec3 tint=mix(vec3(0.035,0.09,0.13),vec3(0.05,0.10,0.09),h);if(h>0.72)tint=vec3(0.09,0.08,0.07);
-  float sty=hsh(vId*3.7+1.0);vec3 a=tint,av=tint*1.15;float r=1.0,ar=0.9;
+ if(vMat<0.5){vec3 tint=mix(vec3(0.035,0.09,0.13),vec3(0.05,0.10,0.09),h);if(h>0.72)tint=vec3(0.09,0.08,0.07);bool gold=vMat>0.2;if(gold)tint=vec3(0.17,0.115,0.04);
+  float sty=gold?0.2:hsh(vId*3.7+1.0);vec3 a=tint,av=tint*1.15;float r=1.0,ar=0.9;
   if(sty<0.45){float mu=step(0.93,fract(u/1.6)),sl=step(0.85,fract(v/3.4));
    if(sl>0.5){a=vec3(0.52,0.55,0.57);r=0.25;}else if(mu>0.5){a=vec3(0.40,0.42,0.43);r=0.3;}}
   else if(sty<0.8){float fv=fract(v/3.2),mu=step(0.95,fract(u/2.4));av=mix(tint,vec3(0.80,0.80,0.78),0.38);ar=0.5;
@@ -320,7 +325,7 @@ k*=clamp(1.6-max(fwidth(u)/1.6,fwidth(v)/3.4)*8.0,0.0,1.0);
   vec3 a=wall;float r=0.0;if(mid&&ce.y<0.08)a*=0.72;if(w>0.5){a=vec3(0.10,0.13,0.16);r=mid?0.7:0.4;}
   alb=mix(mix(wall,vec3(0.12,0.14,0.16),mid?0.35:0.2),a,k);refl=mix(mid?0.25:0.1,r,k);}}
 vec3 amb=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.47,0.58),n.y*0.5+0.5)*(1.0-0.88*uNight);
-c=alb*(amb*0.85+uSunK*ndl*sh);if(abs(n.y)<0.5)c*=mix(0.6,1.0,smoothstep(0.0,7.0,vY));vec3 gt=vMat<0.5?mix(vec3(0.45,0.62,0.74),vec3(0.55,0.66,0.60),h):vec3(0.8,0.85,0.9);
+c=alb*(amb*0.85+uSunK*ndl*sh);if(abs(n.y)<0.5)c*=mix(0.6,1.0,smoothstep(0.0,7.0,vY));vec3 gt=vMat<0.5?mix(vec3(0.45,0.62,0.74),vec3(0.55,0.66,0.60),h):vec3(0.8,0.85,0.9);if(vMat>0.2&&vMat<0.5)gt=vec3(0.95,0.72,0.34);
 if(refl>0.0){vec3 r=reflect(-V,n);float fr=0.04+0.96*pow(1.0-max(dot(n,V),0.0),5.0);fr=mix(0.28,1.0,fr)*refl;
  c=mix(c,skyc(r)*gt*(0.7+0.3*sh),clamp(fr,0.0,0.72));c+=vec3(1.0,0.95,0.85)*pow(max(dot(r,uL),0.0),250.0)*sh*3.0*refl*(1.0-uNight);}
 if(uNight>0.01&&abs(n.y)<0.5){vec3 t2=vec3(-n.z,0.0,n.x);float u2=dot(vPos,t2);float cw=vMat<0.5?1.6:(vMat<1.5?3.0:3.5),ch=vMat<0.5?3.4:3.2;
@@ -477,16 +482,27 @@ function buildMesh(){
     // 같은 자리에 겹쳐 그려진 건물(건물+건물 일부)이 깜빡이지 않도록 벽을 아주 조금씩 안쪽으로
     let rad=4;for(const q of b.rings[0])rad=Math.max(rad,Math.hypot(q[0]-b.cx,q[1]-b.cz));const ss=1-((i%7)*0.035)/rad;
     const GY=TER?Math.min(...b.rings[0].map(q=>TH(q[0],q[1])))-0.2:0;b.gy=GY;
-    const Pm=m=>(x,y,z,nx,ny,nz,cc)=>v.push(b.cx+(x-b.cx)*ss,y+GY,b.cz+(z-b.cz)*ss,nx,ny,nz,cc[0],cc[1],cc[2],i,m),P=Pm(mt),PP_=Pm(1);
+    const Pm=m=>(x,y,z,nx,ny,nz,cc)=>v.push(b.cx+(x-b.cx)*ss,y+GY,b.cz+(z-b.cz)*ss,nx,ny,nz,cc[0],cc[1],cc[2],i,m),P=Pm(b.shape&&b.shape.gold?0.25:mt),PP_=Pm(1);
     const crown=mt===0&&b.hm>=80,H1=crown?H-Math.min(12,H*0.07):H;
     const wall=(r,y0,y1,Q)=>{Q=Q||P;for(let k=0;k<r.length;k++){
         const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
         Q(a[0],y0,a[1],nx,0,nz,c);Q(q[0],y0,q[1],nx,0,nz,c);Q(q[0],y1,q[1],nx,0,nz,c);
         Q(a[0],y0,a[1],nx,0,nz,c);Q(q[0],y1,q[1],nx,0,nz,c);Q(a[0],y1,a[1],nx,0,nz,c);}};
     // 높이에 비해 바닥이 너무 넓으면(저층부 외곽선에 타워 높이만 적힌 경우) 넓은 저층부 + 가는 타워로 나눔 (추정)
-    const A0=Math.abs(area2(b.rings[0]))/2,slim=b.hm>=50&&A0>=1600&&b.hm/Math.sqrt(A0)<5;
+    const A0=Math.abs(area2(b.rings[0]))/2,slim=!b.shape&&b.hm>=50&&A0>=1600&&b.hm/Math.sqrt(A0)<5;
     b.podH=0;b.tr=null;
-    if(slim){const podH=Math.max(10,Math.min(28,b.hm*0.18)),ts=Math.sqrt(Math.max(700,Math.min(1300,A0*0.4))/A0),r0=b.rings[0];
+    if(b.shape&&(b.shape.tw||b.shape.sail)){const sh=b.shape,r0=b.rings[0],NS=Math.max(12,Math.round(H/7)),cx=b.cx,cz=b.cz;let bp=r0,ex=1,ez=0,A=1;
+      if(sh.sail){let bl=0;for(let i=0;i<r0.length;i++){const q=r0[(i+1)%r0.length],dx=q[0]-r0[i][0],dz=q[1]-r0[i][1],l=Math.hypot(dx,dz);if(l>bl){bl=l;ex=dx/l;ez=dz/l}}
+        let ua=-1e9,ub=1e9,va=-1e9,vb=1e9;for(const q of r0){const u=(q[0]-cx)*ex+(q[1]-cz)*ez,v=-(q[0]-cx)*ez+(q[1]-cz)*ex;ua=Math.max(ua,u);ub=Math.min(ub,u);va=Math.max(va,v);vb=Math.min(vb,v)}
+        A=(ua-ub)/2;const Bh=(va-vb)/2,uc=(ua+ub)/2,vc=(va+vb)/2;bp=[];for(let k=0;k<28;k++){const t=k/28*Math.PI*2,u=A*Math.cos(t),st=Math.sin(t),v=st>0?Bh*st:Bh*st*0.45;bp.push([cx+(uc+u)*ex-(vc+v)*ez,cz+(uc+u)*ez+(vc+v)*ex])}
+        if(area2(bp)<0)bp.reverse()}
+      const at=t=>{const an=(sh.tw||0)*Math.PI/180*t,ca=Math.cos(an),sa=Math.sin(an),k=Math.pow(t,1.8);
+        return bp.map(q=>{let dx=q[0]-cx,dz=q[1]-cz;if(sh.sail){const u=dx*ex+dz*ez,v=-dx*ez+dz*ex,u2=u*(1-0.5*k)-A*0.3*k,v2=v*(1-0.25*k);dx=u2*ex-v2*ez;dz=u2*ez+v2*ex}return[cx+dx*ca-dz*sa,cz+dx*sa+dz*ca]})};
+      let prev=at(0);for(let k=1;k<=NS;k++){const t=k/NS,cur=at(t),y0=H*(k-1)/NS,y1=H*t;
+        for(let i=0;i<prev.length;i++){const j=(i+1)%prev.length,a0=prev[i],b0=prev[j],a1=cur[i],b1=cur[j],dx=b0[0]-a0[0],dz=b0[1]-a0[1],l=Math.hypot(dx,dz)||1,nx=dz/l,nz=-dx/l;
+          P(a0[0],y0,a0[1],nx,0,nz,c);P(b0[0],y0,b0[1],nx,0,nz,c);P(b1[0],y1,b1[1],nx,0,nz,c);P(a0[0],y0,a0[1],nx,0,nz,c);P(b1[0],y1,b1[1],nx,0,nz,c);P(a1[0],y1,a1[1],nx,0,nz,c)}prev=cur}
+      for(const k of triangulate(prev))P(prev[k][0],H,prev[k][1],0,1,0,rc);
+    }else if(slim){const podH=Math.max(10,Math.min(28,b.hm*0.18)),ts=Math.sqrt(Math.max(700,Math.min(1300,A0*0.4))/A0),r0=b.rings[0];
       const rt=r0.map(q=>[b.cx+(q[0]-b.cx)*ts,b.cz+(q[1]-b.cz)*ts]);b.podH=podH;b.tr=rt;
       for(const r of b.rings){wall(r,0,podH,PP_);}const t0=triangulate(r0);for(const k of t0)PP_(r0[k][0],podH,r0[k][1],0,1,0,rc);
       wall(rt,podH,H1);for(const k of t0)P(rt[k][0],H1,rt[k][1],0,1,0,rc);
@@ -832,7 +848,7 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;
   if(CN&&CN.GA)for(const c of CN.GA.ch){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
     const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(c.i),gl.STATIC_DRAW);EXC.push({vb,ib,n:c.i.length,anim:true});HASANIM=true}
   return{nR,nT,nC,nB,nL,verts:G.ch.reduce((s,c)=>s+c.v.length/14,0)}}
-async function loadNeighbors(){if(QL<1||TER)return;const out=[];
+async function loadNeighbors(){if(QL<1||(TER&&TER.T.locks))return;const out=[];
   const near=Object.entries(REGIONS).filter(([k,r])=>k!==RID&&Math.hypot((r.c[0]-LAT0)*110.6,(r.c[1]-LON0)*109.4)<4.5);
   for(const [k,r] of near){try{const res=await fetchTO(r.file,{},25000);if(!res.ok)continue;const d=await res.json();
     for(const [id,name,lv,hh,t,rings] of d.b){const ring=rings&&rings[0];if(!ring||ring.length<3)continue;let la=0,lo=0;for(const q of ring){la+=q[0];lo+=q[1]}la/=ring.length;lo/=ring.length;
@@ -843,7 +859,7 @@ async function loadNeighbors(){if(QL<1||TER)return;const out=[];
       if(!hm&&name&&r.hname){const nl=name.toLowerCase(),m=r.hname.find(x=>nl.includes(x[0]));if(m)hm=m[1]}
       if(!hm)hm=estFloors(t,A)*3.2;if(hm<20)continue;out.push({p,hm,key:id})}}catch(e){console.warn('이웃 지역',k,e)}}
   if(!out.length)return;const v=[];
-  out.forEach((b,i)=>{const mt=b.hm>=55?0:1,c=[.88,.87,.84],id=-1000-i,Pm=m=>(x,y,z,nx,nz,ny)=>v.push(x,y,z,nx,ny||0,nz,c[0],c[1],c[2],id,m),P=Pm(mt);
+  out.forEach((b,i)=>{const mt=b.hm>=55?0:1,c=[.88,.87,.84],id=-1000-i,gy=TER?Math.min(...b.p.map(q=>TH(q[0],q[1])))-0.2:0,Pm=m=>(x,y,z,nx,nz,ny)=>v.push(x,y+gy,z,nx,ny||0,nz,c[0],c[1],c[2],id,m),P=Pm(mt);
     const ext=(r,y0,y1,Q)=>{for(let k=0;k<r.length;k++){const a=r[k],q=r[(k+1)%r.length],dx=q[0]-a[0],dz=q[1]-a[1],L=Math.hypot(dx,dz)||1,nx=dz/L,nz=-dx/L;
       Q(a[0],y0,a[1],nx,nz);Q(q[0],y0,q[1],nx,nz);Q(q[0],y1,q[1],nx,nz);Q(a[0],y0,a[1],nx,nz);Q(q[0],y1,q[1],nx,nz);Q(a[0],y1,a[1],nx,nz)}};
     const t=triangulate(b.p),A0=Math.abs(area2(b.p))/2;
