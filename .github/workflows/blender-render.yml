@@ -47,7 +47,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libxxf86vm1 libxfixes3 libegl1 > /dev/null
           blender/blender --version | head -1
       - name: 렌더링
-        run: blender/blender -b --factory-startup -noaudio --python tools/blender/render_punta.py -- "$Q"
+        run: blender/blender -b --factory-startup -noaudio --python-exit-code 1 --python tools/blender/render_punta.py -- "$Q"
       - name: 출처 표시
         run: |
           SUF=preview; [ "$Q" = final ] && SUF=4k

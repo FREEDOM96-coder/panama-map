@@ -42,7 +42,7 @@ jobs:
       - name: 장면 렌더링 (이 서버 몫 30장)
         run: |
           S=$(( ${{ matrix.part }} * 30 )); E=$(( S + 30 ))
-          blender/blender -b --factory-startup -noaudio --python tools/blender/render_punta.py -- video $S $E
+          blender/blender -b --factory-startup -noaudio --python-exit-code 1 --python tools/blender/render_punta.py -- video $S $E
       - uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.part }}

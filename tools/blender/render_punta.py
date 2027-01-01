@@ -203,7 +203,7 @@ def mat_leaf():
 def mat_trunk():
     m, nt, N, L = new_mat('trunk'); out = N.new('ShaderNodeOutputMaterial'); b = principled(N, **{'Base Color': (0.06, 0.045, 0.03, 1), 'Roughness': 0.9}); L.new(b.outputs[0], out.inputs[0]); return m
 TP = os.path.join(HERE, 'ground', 'trees.json')
-def L_(c, ph): return 0.86 + 0.14 * math.sin(c.x * 5.1 + ph) * math.sin(c.y * 4.3 - ph) + 0.05 * math.sin(c.z * 7.0 + ph * 2)
+def LUMP(c, ph): return 0.86 + 0.14 * math.sin(c.x * 5.1 + ph) * math.sin(c.y * 4.3 - ph) + 0.05 * math.sin(c.z * 7.0 + ph * 2)
 pb = bmesh.new(); bmesh.ops.create_icosphere(pb, subdivisions=2, radius=1.0); CAN = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
 if os.path.exists(TP):
     pb = bmesh.new(); bmesh.ops.create_cone(pb, cap_ends=False, segments=6, radius1=1.0, radius2=0.7, depth=1.0); TRK = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
@@ -211,7 +211,7 @@ if os.path.exists(TP):
     for x, y, s in json.load(open(TP)):
         if cdist(x, y) > 2600: continue
         hgt = 7.0 * s; rad = 3.2 * s; rv = random.random(); ax, ay = random.uniform(0.85, 1.15), random.uniform(0.85, 1.15)
-        ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * rad * ax * L_(c, ph) + x, c.y * rad * ay * L_(c, ph) + y, c.z * rad * 0.75 * L_(c, ph) + hgt)) for c in CAN[0]]
+        ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * rad * ax * LUMP(c, ph) + x, c.y * rad * ay * LUMP(c, ph) + y, c.z * rad * 0.75 * LUMP(c, ph) + hgt)) for c in CAN[0]]
         for fi in CAN[1]:
             f = bm.faces.new([vs[k] for k in fi]); f[rl] = rv; f.material_index = 0
         vs = [bm.verts.new((c.x * 0.25 * s + x, c.y * 0.25 * s + y, (c.z + 0.5) * hgt)) for c in TRK[0]]
@@ -331,7 +331,7 @@ if street_pts:
                         f = bm.faces.new((prev[0], prev[1], pair[1], pair[0])); f.material_index = 0; f[rl] = rv
                     prev = pair
         else:
-            ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * 2.6 * L_(c, ph) + x, c.y * 2.6 * L_(c, ph) + y, c.z * 2.0 * L_(c, ph) + H)) for c in CAN[0]]
+            ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * 2.6 * LUMP(c, ph) + x, c.y * 2.6 * LUMP(c, ph) + y, c.z * 2.0 * LUMP(c, ph) + H)) for c in CAN[0]]
             for fi in CAN[1]:
                 f = bm.faces.new([vs[k] for k in fi]); f.material_index = 0; f[rl] = rv
         npalm += 1
