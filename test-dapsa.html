@@ -70,7 +70,7 @@ td,th{padding:5px 4px;border-bottom:1px solid #ffffff22;text-align:left}
   <div id="stage">
     <canvas id="gl"></canvas>
     <div id="top">
-      <h1><span id="rname">디지털 답사</span><small>시험판 v2.5</small></h1>
+      <h1><span id="rname">디지털 답사</span><small>시험판 v2.6</small></h1>
       <div id="status">준비 중…</div>
       <div class="row">
         <button id="bWalk">걷기</button>
@@ -628,12 +628,12 @@ function ship(G,sh,D){const r=rng(sh.seed*7919+13),[cx,cz]=toXZ(sh.p[0],sh.p[1])
 function buildCanal(){const T=TER.T,G=Geo(),GA=Geo(true),D=TER.d,ar=rng(4242),PER=300,W2=16.75,foot=[],LANES=[],E=220,XZ=p=>toXZ(p[0],p[1]);
   const CON=[0.66,0.65,0.61],sub=(P,c,s0,s1)=>{const at=s=>{for(let i=1;i<P.length;i++)if(c[i]>=s){const t=(s-c[i-1])/((c[i]-c[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]}return P[P.length-1]};
     const o=[at(s0)],cc=[s0];for(let i=0;i<P.length;i++)if(c[i]>s0+0.5&&c[i]<s1-0.5){o.push(P[i]);cc.push(c[i])}o.push(at(s1));cc.push(s1);return{o,cc,at}};
-  for(const Lk of T.locks)for(const ln of Lk.lanes){let P=ln.pts.map(XZ);const ex=(a,b)=>{const dx=a[0]-b[0],dz=a[1]-b[1],l=Math.hypot(dx,dz)||1;return[a[0]+dx/l*E,a[1]+dz/l*E]};
+  for(const Lk of T.locks)for(const ln of Lk.lanes){const W2=Lk.w||16.75;let P=ln.pts.map(XZ);const ex=(a,b)=>{const dx=a[0]-b[0],dz=a[1]-b[1],l=Math.hypot(dx,dz)||1;return[a[0]+dx/l*E,a[1]+dz/l*E]};
     P=dens([ex(P[0],P[1]),...P,ex(P[P.length-1],P[P.length-2])],15);const c=cumL(P),tot=c[c.length-1];
     const segs=[[0,E,Lk.up],...ln.segs.map(s=>[s[0]+E,s[1]+E,s[2]]),[E+ln.len,tot,Lk.dn]],lvAt=s=>{for(const g of segs)if(s<=g[1]+0.01)return g[2];return Lk.dn};
     const nch=ln.segs.filter(s=>s[1]-s[0]>150).length,ser=k=>Lk.up-(Lk.up-Lk.dn)*k/Math.max(1,nch),CH=[];let ci=0;
     for(const g of segs){if(g!==segs[0]&&g!==segs[segs.length-1]&&g[1]-g[0]>150){CH.push({s0:g[0],s1:g[1],lo:ser(ci+1),hi:ser(ci),ph:ar()*PER,g});ci++}}
-    const ymin=Math.min(Lk.dn,...segs.map(g=>g[2]))-D-4;LANES.push({Lk,P,c,segs,CH});
+    const ymin=Math.min(Lk.dn,...segs.map(g=>g[2]))-D-4;LANES.push({Lk,P,c,segs,CH,W2});
     foot.push(offL(P,W2-0.6).concat(offL(P,-(W2-0.6)).reverse()));
     for(const g of segs){if(g[1]-g[0]<1)continue;const q=sub(P,c,g[0],g[1]),ch=CH.find(x=>x.g===g);
       if(ch){GA.an=[1,ch.hi-ch.lo,PER,ch.ph,0,0,0,0];strip(GA,q.o,q.cc,-W2,W2,ch.lo-D,13,[0.1,0.2,0.2],0,0)}else strip(G,q.o,q.cc,-W2,W2,g[2]-D,13,[0.1,0.2,0.2],0,0)}
@@ -649,7 +649,7 @@ function buildCanal(){const T=TER.T,G=Geo(),GA=Geo(true),D=TER.d,ar=rng(4242),PE
   // 문짝 (V자로 닫힌 강철 문)
   for(const g of T.gates){const Lk=T.locks.find(x=>x.id===g.lock);if(!Lk)continue;const y1=Lk.top-D-0.35,y0=Math.min(Lk.dn,Lk.up)-D-2,P=g.pts.map(XZ);
     for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
-      box(G,mx,mz,dx/l,dz/l,l+0.6,2.0,y0,y1,[0.11,0.12,0.13],14);box(G,mx,mz,dx/l,dz/l,l,0.12,y1,y1+1.1,[0.80,0.70,0.18],8)}}
+      box(G,mx,mz,dx/l,dz/l,l+0.6,Lk.gt||2.0,y0,y1,[0.11,0.12,0.13],14);box(G,mx,mz,dx/l,dz/l,l,0.12,y1,y1+1.1,[0.80,0.70,0.18],8)}}
   // 선로 (갑문 벽 위 전기기관차 선로·파나마 운하 철도)
   for(const rl of T.rails){const P=dens(rl.pts.map(XZ),15);if(P.length<2)continue;stripH(G,P,-1.5,1.5,0.22,3,[0.34,0.32,0.30]);
     stripH(G,P,-0.84,-0.70,0.34,5,[0.44,0.42,0.40]);stripH(G,P,0.70,0.84,0.34,5,[0.44,0.42,0.40]);if(rl.k==='mule')stripH(G,P,-0.12,0.12,0.30,5,[0.30,0.29,0.28])}
@@ -664,8 +664,10 @@ function buildCanal(){const T=TER.T,G=Geo(),GA=Geo(true),D=TER.d,ar=rng(4242),PE
       const wy=sh.lv-D,wet=(x,z)=>Math.abs(TH(x,z)-wy)<0.4,ok=s=>wet(cx+fx*s,cz+fz*s)&&wet(cx+fx*s-fz*sh.B/2,cz+fz*s+fx*sh.B/2)&&wet(cx+fx*s+fz*sh.B/2,cz+fz*s-fx*sh.B/2);
       let fw=0,bk=0;while(fw<3500&&ok(fw+25))fw+=25;while(bk<3500&&ok(-bk-25))bk+=25;const len=fw+bk-sh.L;
       if(len>300){GA.an=[2,3.2,len,ar()*len,fx,fz,bk-sh.L/2,0];ship(GA,sh,D)}else ship(G,sh,D);continue}
-    const{ln,s}=best,chm=ln.CH.find(x=>s>=x.s0&&s<=x.s1),SG=chm?GA:G,AN=chm?[1,chm.hi-chm.lo,PER,chm.ph,0,0,0,0]:[0,0,0,0,0,0,0,0];
+    const{ln,s}=best,W2=ln.W2,chm=ln.CH.find(x=>s>=x.s0&&s<=x.s1),SG=chm?GA:G,AN=chm?[1,chm.hi-chm.lo,PER,chm.ph,0,0,0,0]:[0,0,0,0,0,0,0,0];
     if(chm){GA.an=AN;ship(GA,{...sh,lv:chm.lo},D)}else ship(G,sh,D);const shLv=chm?chm.lo:sh.lv;
+    if(ln.Lk.id==='CC'){for(const sg of[1,-1]){const q=sub(ln.P,ln.c,s+sg*(sh.L/2+16)-1,s+sg*(sh.L/2+16)+1).o,dx=q[1][0]-q[0][0],dz=q[1][1]-q[0][1],l=Math.hypot(dx,dz)||1,yb=(chm?chm.lo:sh.lv)-D;
+        GA.an=AN;const SGt=chm?GA:G;box(SGt,q[0][0],q[0][1],dx/l,dz/l,30,11,yb-2,yb+3.5,[0.10,0.12,0.16],8);box(SGt,q[0][0]-dx/l*4,q[0][1]-dz/l*4,dx/l,dz/l,9,7,yb+3.5,yb+8,[0.93,0.93,0.91],16)}continue}
     for(const ds of[sh.L/2+14,sh.L/2+30,-(sh.L/2+14),-(sh.L/2+30)])for(const sd of[1,-1]){const q=sub(ln.P,ln.c,s+ds-1,s+ds+1),p0=q.o[0],p1=q.o[q.o.length-1],dx=p1[0]-p0[0],dz=p1[1]-p0[1],l=Math.hypot(dx,dz)||1,fx=dx/l,fz=dz/l;
       const x=(p0[0]+p1[0])/2-fz*sd*(W2+4.8),z=(p0[1]+p1[1])/2+fx*sd*(W2+4.8),g=TH(x,z)+0.34;
       box(G,x,z,fx,fz,10.5,3.1,g,g+2.7,[0.64,0.66,0.68],6);box(G,x+fx*1.6,z+fz*1.6,fx,fz,4.2,2.9,g+2.7,g+3.7,[0.06,0.08,0.10],7);
@@ -736,6 +738,40 @@ function buildAero(G,X){const A=X.aero||[];if(!A.length)return 0;let np=0;const 
     let gap=1e9;mids.forEach((m,j)=>{if(j!==i)gap=Math.min(gap,D2(m,mids[i]))});const big=gap>75&&r()<0.4,L=big?63:38;
     plane(G,b[0]-fx*(L/2+4),b[1]-fz*(L/2+4),fx,fz,big,r);np++});
   return np}
+// ---------- 다리 2개 (위치: OpenStreetMap, 길이·높이: 공개 자료, 모양은 단순화) ----------
+let LMK=null;
+function frustum(G,x,z,fx,fz,L0,W0,L1,W1,y0,y1,col,kind){const sx=-fz,sz=fx,P=(l,w,y)=>[x+fx*l+sx*w,y,z+fz*l+sz*w];
+  const b=[P(L0/2,W0/2,y0),P(-L0/2,W0/2,y0),P(-L0/2,-W0/2,y0),P(L0/2,-W0/2,y0)],t=[P(L1/2,W1/2,y1),P(-L1/2,W1/2,y1),P(-L1/2,-W1/2,y1),P(L1/2,-W1/2,y1)],ns=[[sx,sz],[-fx,-fz],[-sx,-sz],[fx,fz]];
+  for(let k=0;k<4;k++){const n=ns[k];quad(G,[b[k],b[(k+1)%4],t[(k+1)%4],t[k]],[n[0],0.1,n[1]],col,kind,[[0,y0],[1,y0],[1,y1],[0,y1]],0,-99)}quad(G,t,[0,1,0],col,kind,null,0,-99)}
+function buildBridges(){if(!LMK||!LMK.bridges)return null;const G=Geo(),DD=TER?TER.d:0,ST=[0.25,0.32,0.29],CO=[0.68,0.67,0.64],GR=(x,z)=>TER?TH(x,z):0;let nb=0;
+  for(const br of LMK.bridges){const A=toXZ(br.a[0],br.a[1]),B=toXZ(br.b[0],br.b[1]),dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz),fx=dx/L,fz=dz/L,sx=-fz,sz=fx;
+    if(Math.hypot((A[0]+B[0])/2,(A[1]+B[1])/2)>9500)continue;nb++;
+    const sc=br.mc*L,hs=br.ms/2,yw=br.water-DD,yd=br.deck-DD,e0=TER?Math.max(GR(A[0],A[1]),yw+4):0,e1=TER?Math.max(GR(B[0],B[1]),yw+4):0;
+    const ease=t=>Math.sin(Math.min(1,Math.max(0,t))*Math.PI/2),DY=s=>s<sc?e0+(yd-e0)*ease(s/(sc-hs*0.6)):e1+(yd-e1)*ease((L-s)/(L-sc-hs*0.6));
+    const at=s=>[A[0]+fx*s,A[1]+fz*s],hw=br.w/2,N=Math.ceil(L/15);
+    // 바닥판(위 아스팔트, 옆·아래 콘크리트) + 난간
+    for(let i=0;i<N;i++){const s0=L*i/N,s1=L*(i+1)/N,p0=at(s0),p1=at(s1),y0=DY(s0),y1=DY(s1),E=(p,w)=>[p[0]+sx*w,p[1]+sz*w];
+      const a0=E(p0,hw),a1=E(p1,hw),b0=E(p0,-hw),b1=E(p1,-hw);
+      quad(G,[[a0[0],y0,a0[1]],[a1[0],y1,a1[1]],[b1[0],y1,b1[1]],[b0[0],y0,b0[1]]],[0,1,0],[0.21,0.21,0.22],3);
+      quad(G,[[a0[0],y0-2.8,a0[1]],[a1[0],y1-2.8,a1[1]],[a1[0],y1+1.1,a1[1]],[a0[0],y0+1.1,a0[1]]],[sx,0,sz],CO,12,[[s0,0],[s1,0],[s1,3],[s0,3]],0,-99);
+      quad(G,[[b0[0],y0-2.8,b0[1]],[b1[0],y1-2.8,b1[1]],[b1[0],y1+1.1,b1[1]],[b0[0],y0+1.1,b0[1]]],[-sx,0,-sz],CO,12,[[s0,0],[s1,0],[s1,3],[s0,3]],0,-99);
+      quad(G,[[a0[0],y0-2.8,a0[1]],[a1[0],y1-2.8,a1[1]],[b1[0],y1-2.8,b1[1]],[b0[0],y0-2.8,b0[1]]],[0,-1,0],CO,12,null,0,-99)}
+    // 접근부 기둥
+    for(let s=40;s<L-20;s+=55){if(Math.abs(s-sc)<hs+(br.type==='arch'?200:8))continue;const p=at(s),g=GR(p[0],p[1]),gy=Math.max(g,yw)-1,top=DY(s)-2.8;if(top-gy>3)frustum(G,p[0],p[1],fx,fz,5,br.w*0.6,4,br.w*0.5,gy,top,CO,12)}
+    if(br.type==='arch'){const spr=yw+14,cr=br.crown-DD,AR=s=>spr+(cr-spr)*(1-((s-sc)/hs)**2),side=196;
+      for(const sg of[-1,1]){const pp=at(sc+sg*hs);frustum(G,pp[0],pp[1],fx,fz,14,br.w+8,11,br.w+6,yw-1,spr+2,CO,12)}
+      for(const wd of[hw+0.8,-hw-0.8]){const E=(s,y)=>{const p=at(s);return[p[0]+sx*wd,y,p[1]+sz*wd]};
+        for(let s=sc-hs;s<sc+hs-0.1;s+=12){const s2=Math.min(sc+hs,s+12);rod(G,E(s,AR(s)),E(s2,AR(s2)),1.3,ST,14);
+          const a=AR(s),d=DY(s)-1.5;if(Math.abs(a-d)>2)rod(G,E(s,a),E(s,d),a>d?0.35:0.7,ST,14);if(a>d+3)rod(G,E(s,a),E(s2,DY(s2)-1.5),0.3,ST,14)}
+        for(const sg of[-1,1]){const s0=sc+sg*hs,BC=s=>{const t=Math.abs(s-s0)/side;return spr+(DY(s)-4-spr)*Math.pow(Math.min(1,t),0.75)};
+          for(let k=0;k<side;k+=14){const sa=s0-sg*k,sb=s0-sg*Math.min(side,k+14);rod(G,E(sa,BC(sa)),E(sb,BC(sb)),1.0,ST,14);rod(G,E(sa,BC(sa)),E(sa,DY(sa)-2.5),0.45,ST,14);rod(G,E(sa,BC(sa)),E(sb,DY(sb)-2.5),0.3,ST,14)}
+          const ps=at(s0-sg*side);frustum(G,ps[0],ps[1],fx,fz,6,br.w*0.7,5,br.w*0.6,Math.max(GR(ps[0],ps[1]),yw)-1,DY(s0-sg*side)-2.8,CO,12)}}
+      for(let s=sc-hs+24;s<sc+hs-20;s+=24){const a=AR(s);if(a>DY(s)+8){const p=at(s);rod(G,[p[0]+sx*(hw+0.8),a,p[1]+sz*(hw+0.8)],[p[0]-sx*(hw+0.8),a,p[1]-sz*(hw+0.8)],0.5,ST,14)}}}
+    else{const top=yd+br.above;for(const sg of[-1,1]){const ts=sc+sg*hs,pt=at(ts),g=Math.max(GR(pt[0],pt[1]),yw)-1;
+        frustum(G,pt[0],pt[1],fx,fz,9,13,6,6.5,g,yd-2.8,CO,12);frustum(G,pt[0],pt[1],fx,fz,6.5,6,4.2,3.4,yd+1.1,top,CO,12);
+        for(const dir of[-1,1]){const span=dir===sg?(L-br.ms)/2-20:hs-12;for(let k=1;k<=20;k++){const ds=span*k/20,ps=at(ts+dir*ds),ya=top-4-36*(k/20);
+          rod(G,[pt[0]+fx*dir*1.5,ya,pt[1]+fz*dir*1.5],[ps[0],DY(ts+dir*ds)+1.2,ps[1]],0.14,[0.88,0.88,0.86],8)}}}}}
+  return nb?G:null}
 const CARC=[[0.78,0.78,0.76],[0.80,0.80,0.80],[0.52,0.53,0.55],[0.30,0.31,0.33],[0.04,0.04,0.05],[0.05,0.05,0.06],[0.42,0.05,0.04],[0.05,0.12,0.32],[0.55,0.48,0.36]];
 function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;CARI=[];HASANIM=false;const LMAX=[400,700,1600][QL];SWP=[];const occ=new Set(),TMAX=[1500,2500,6500][QL],CMAX=[600,900,2600][QL],BMAX=[800,1200,3200][QL];
   const free=(x,z)=>buildingAt(x,z)<0;
@@ -790,8 +826,8 @@ function buildExtras(X){const G=Geo(),r=rng(12345);let nR=0,nT=0,nC=0,nB=0,nL=0;
   if(TER)for(const c of G.ch){const v=c.v;for(let k=0;k<v.length;k+=14)v[k+1]+=TH(v[k],v[k+2])}
   if(CINST){if(CARB)gl.deleteBuffer(CARB);CARB=null;CARN=CARI.length/20;if(CARN){CARB=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,CARB);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(CARI),gl.STATIC_DRAW);HASANIM=true}}
   for(const c of EXC){gl.deleteBuffer(c.vb);gl.deleteBuffer(c.ib)}EXC=[];
-  let CN=null;if(TER&&TER.T.locks){try{CN=buildCanal()}catch(e){console.warn('운하',e)}}
-  for(const c of G.ch.concat(CN?CN.ch:[])){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
+  let CN=null,BR=null;if(TER&&TER.T.locks){try{CN=buildCanal()}catch(e){console.warn('운하',e)}}try{BR=buildBridges()}catch(e){console.warn('다리',e)}
+  for(const c of G.ch.concat(CN?CN.ch:[],BR?BR.ch:[])){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
     const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(c.i),gl.STATIC_DRAW);EXC.push({vb,ib,n:c.i.length,anim:c.anim})}
   if(CN&&CN.GA)for(const c of CN.GA.ch){if(!c.i.length)continue;const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(c.v),gl.STATIC_DRAW);
     const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(c.i),gl.STATIC_DRAW);EXC.push({vb,ib,n:c.i.length,anim:true});HASANIM=true}
@@ -819,6 +855,7 @@ async function loadNeighbors(){if(QL<1||TER)return;const out=[];
   status($('status').textContent+` · 주변 지역 건물 ${out.length}동`)}
 
 async function loadExtras(){const f=R.file.replace('-buildings.json','-extras.json');
+  if(!LMK){try{const r=await fetchTO('landmarks.json',{},15000);if(r.ok)LMK=await r.json()}catch(e){}}
   try{const r=await fetchTO(f,{},25000);if(!r.ok)return;const X=await r.json();EXDATA=X;const s=buildExtras(X);
     if(!WALKSNAP&&S.mode!=='walk'&&SWP.length){let best=null,bd=1e9;for(const p of SWP){const d=Math.hypot(p[0]-S.px,p[1]-S.pz);if(d<bd&&buildingAt(p[0],p[1])<0){bd=d;best=p}}
       if(best&&bd<600){S.px=best[0];S.pz=best[1];WALKSNAP=true}}HASROADS=s.nR>0?1:0;dirty=true;window.DAPSA_EX=s;

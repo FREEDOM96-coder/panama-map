@@ -1,41 +1,38 @@
 {
- "run": 2,
+ "run": 3,
  "jobs": [
   {
    "url": "test-dapsa.html?r=clayton",
    "views": [
     {
-     "name": "clayton-spot",
+     "name": "v26-cocoli",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.981,-79.5885);S.tx=x;S.tz=z;}S.dist=800;S.dpitch=0.28;S.dyaw=-0.77;LBDIRTY=true;dirty=true"
+    },
+    {
+     "name": "v26-americas",
+     "js": "setMode('drone');{const[x,z]=toXZ(8.9436,-79.5640);S.tx=x;S.tz=z;}S.dist=900;S.dpitch=0.12;S.dyaw=-2.4;LBDIRTY=true;dirty=true"
+    },
+    {
+     "name": "v26-centenario",
+     "js": "setMode('drone');{const[x,z]=toXZ(9.031,-79.6352);S.tx=x;S.tz=z;}S.dist=900;S.dpitch=0.1;S.dyaw=-2.3;LBDIRTY=true;dirty=true"
+    },
+    {
+     "name": "v26-locks-night",
+     "js": "TOD.h=19.25;setSun();document.getElementById('bSpot').click()",
+     "wait": 3000
+    }
+   ]
+  },
+  {
+   "url": "test-dapsa.html?r=tocumen",
+   "views": [
+    {
+     "name": "v26-tocumen",
      "js": "document.getElementById('bSpot').click()"
     },
     {
-     "name": "clayton-wall-se",
-     "js": "setMode('walk');{const[x,z]=toXZ(8.99795,-79.59262);S.px=x+16.4;S.pz=z-15.9;S.yaw=2.37;S.pitch=-0.05;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-wall-nw",
-     "js": "setMode('walk');{const[x,z]=toXZ(8.99560,-79.59040);S.px=x+16.4;S.pz=z-15.9;S.yaw=-0.77;S.pitch=0.02;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-sea-nw",
-     "js": "setMode('drone');{const[x,z]=toXZ(8.993,-79.590);S.tx=x;S.tz=z;S.dist=1800;S.dpitch=0.18;S.dyaw=-0.77;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-hills-w",
-     "js": "setMode('drone');{const[x,z]=toXZ(8.998,-79.600);S.tx=x;S.tz=z;S.dist=2600;S.dpitch=0.15;S.dyaw=-1.57;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-start",
-     "js": "setMode('walk');{const[x,z]=toXZ(9.00425,-79.57057);S.px=x;S.pz=z;S.yaw=-1.6;S.pitch=0.02;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-center-wall",
-     "js": "setMode('walk');{const[x,z]=toXZ(8.99560,-79.59040);S.px=x-25.5;S.pz=z+24.7;S.yaw=-0.77;S.pitch=0.0;LBDIRTY=true;dirty=true}"
-    },
-    {
-     "name": "clayton-dusk",
-     "js": "TOD.h=18.25;setSun();setMode('drone');{const[x,z]=toXZ(8.9967,-79.5913);S.tx=x;S.tz=z;S.dist=900;S.dpitch=0.22;S.dyaw=-0.77;LBDIRTY=true;dirty=true}",
-     "wait": 3000
+     "name": "v26-tocumen-walk",
+     "js": "setMode('walk');{const[x,z]=toXZ(9.0668,-79.3868);S.px=x;S.pz=z;S.yaw=1.2;S.pitch=0.02;LBDIRTY=true;dirty=true}"
     }
    ]
   },
@@ -43,8 +40,13 @@
    "url": "test-dapsa.html?r=avenida-balboa",
    "views": [
     {
-     "name": "balboa-check",
-     "js": "setMode('drone');S.dist=900;S.dpitch=0.25;LBDIRTY=true;dirty=true"
+     "name": "v26-balboa-walk",
+     "js": "setMode('walk');S.pitch=0.03;LBDIRTY=true;dirty=true"
+    },
+    {
+     "name": "v26-balboa-night",
+     "js": "TOD.h=19.5;setSun();setMode('drone');S.dist=420;S.dpitch=0.3;LBDIRTY=true;dirty=true",
+     "wait": 3000
     }
    ]
   }

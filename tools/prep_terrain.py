@@ -78,6 +78,21 @@ def main(rid='clayton'):
             lanes.append({'pts': [[round(a, 6), round(b, 6)] for a, b in pts], 'segs': out, 'len': round(L, 1)})
         LOCKS.append({'id': key, 'name': '페드로 미겔 갑문' if key == 'PM' else '미라플로레스 갑문', 'top': top, 'up': up, 'dn': dn, 'lanes': lanes})
 
+    # 코콜리 신 갑문(2016): 문짝 네 곳을 이어 길 한 줄, 칸 3개(폭 55m)
+    cg = [q for t, q in C['lines'] if t.get('waterway') == 'lock_gate' and q[0][0] < 8.988 and -79.595 < q[0][1] < -79.580]
+    if cg:
+        mids = sorted([[(q[0][0] + q[-1][0]) / 2, (q[0][1] + q[-1][1]) / 2] for q in cg], key=lambda m: -m[0]); grp = []
+        for m in mids:
+            if grp and M(grp[-1][-1], m) < 60: grp[-1].append(m)
+            else: grp.append([m])
+        P = [[sum(x[0] for x in g) / len(g), sum(x[1] for x in g) / len(g)] for g in grp]
+        segs_ = []; acc = 0.0
+        for k in range(len(P) - 1):
+            l = M(P[k], P[k + 1]); segs_.append([round(acc, 1), round(acc + l, 1), None]); acc += l
+        n_ = len(segs_)
+        for k, sg in enumerate(segs_): sg[2] = round(GATUN - (GATUN - SEA) * k / n_, 1)
+        LOCKS.append({'id': 'CC', 'name': '코콜리 갑문', 'top': 31.0, 'up': GATUN, 'dn': SEA, 'w': 27.5, 'gt': 8.0,
+                      'lanes': [{'pts': [[round(a_, 6), round(b_, 6)] for a_, b_ in P], 'segs': segs_, 'len': round(acc, 1)}]})
     def dseg(p, a, b):
         ax, az = (a[1] - p[1]) * mx, (a[0] - p[0]) * 111320.0; bx, bz = (b[1] - p[1]) * mx, (b[0] - p[0]) * 111320.0
         dx, dz = bx - ax, bz - az; L2 = dx * dx + dz * dz or 1; t = max(0, min(1, -(ax * dx + az * dz) / L2))
@@ -164,7 +179,7 @@ def main(rid='clayton'):
                 i0, j1 = ij(la0, lo0); i1, j0 = ij(la1, lo1)
                 for j in range(max(0, int(j0)), min(ny, int(j1) + 2)):
                     for i in range(max(0, int(i0)), min(nx, int(i1) + 2)):
-                        if dseg(ll(i, j), P[a], P[a + 1]) < 46: k = idx(i, j); Z[k] = Lk['top']; FIX[k] = True; WAT[k] = False
+                        if dseg(ll(i, j), P[a], P[a + 1]) < Lk.get('w', 16.75) + 29: k = idx(i, j); Z[k] = Lk['top']; FIX[k] = True; WAT[k] = False
     # 땅 부드럽게 (나무·건물 때문에 생긴 울퉁불퉁함 줄이기)
     for _ in range(3):
         Z2 = Z[:]
@@ -227,6 +242,7 @@ def main(rid='clayton'):
         add_lock_ship('MF', 1, 0, 'bulk', 225, 32.2, True, 23)
         add_lock_ship('MF', 1, 1, 'carcarrier', 199, 32.2, True, 37)
     if 'PM' in [x['id'] for x in LOCKS]: add_lock_ship('PM', 0, 0, 'tanker', 228, 32.2, True, 41)
+    if 'CC' in [x['id'] for x in LOCKS]: add_lock_ship('CC', 0, 1, 'container', 360, 49, True, 83)
     def chan_ship(pts, frac, typ, Ls, Bs, south, seed):
         tot = sum(M(pts[a], pts[a + 1]) for a in range(len(pts) - 1)); p, d = at_s(pts, tot * frac)
         if not south: d = [-d[0], -d[1]]
