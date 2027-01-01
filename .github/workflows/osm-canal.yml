@@ -18,11 +18,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python tools/fetch_canal.py
+      - run: pip install pillow && python tools/fetch_canal.py && python tools/water_mask.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *-canal.json *-dem.json
+          git add *-canal.json *-dem.json *-water.json
           if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
           git commit -m "운하·지형 자료 갱신 (오픈스트리트맵, SRTM)"
           git pull --rebase origin main

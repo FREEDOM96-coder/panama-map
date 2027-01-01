@@ -31,4 +31,8 @@ def main(rid='clayton', z=14):
     json.dump({'v': 1, 'src': '물 위치: OpenStreetMap 기여자 (ODbL) 지도 그림의 물 색', 'made': time.strftime('%Y-%m-%d'), 'nx': nx, 'ny': ny,
                'w': base64.b64encode(bytes(out)).decode()}, open(os.path.join(ROOT, f'{rid}-water.json'), 'w'), separators=(',', ':'))
     print(rid, '지도 그림', len(T), '물 칸', sum(1 for v in out if v >= 5), '/', nx * ny)
-if __name__ == '__main__': main(*sys.argv[1:])
+if __name__ == '__main__':
+    ids = sys.argv[1:] or [f[:-9] for f in sorted(os.listdir(ROOT)) if f.endswith('-dem.json')]
+    for rid in ids:
+        if os.path.exists(os.path.join(ROOT, f'{rid}-water.json')) and not sys.argv[1:]: continue
+        main(rid)

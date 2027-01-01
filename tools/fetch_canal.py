@@ -11,6 +11,11 @@ from fetch_osm import MIRRORS
 ZONES = {
     'clayton': {'canal': (8.968, -79.628, 9.032, -79.572), 'dem': (8.925, -79.680, 9.075, -79.495)},
 }
+# 나머지 도시 지역: 지역 범위 ± 0.045도 지형만 (운하 자료 없음)
+_R = json.load(open(os.path.join(HERE, 'regions.json')))
+for _id, _r in _R.items():
+    if _id in ZONES or _id == 'tocumen': continue
+    _s, _w, _n, _e = _r['bbox']; ZONES[_id] = {'dem': (_s - 0.045, _w - 0.045, _n + 0.045, _e + 0.045)}
 R = lambda v: round(v, 6)
 
 
@@ -157,8 +162,9 @@ def main():
     only = sys.argv[1:]
     for rid, zz in ZONES.items():
         if only and rid not in only: continue
+        if os.path.exists(os.path.join(ROOT, f'{rid}-dem.json')) and rid == 'clayton' and not only: continue
         dem(rid, zz['dem'])
-        canal(rid, zz['canal'])
+        if 'canal' in zz: canal(rid, zz['canal'])
 
 
 if __name__ == '__main__': main()
