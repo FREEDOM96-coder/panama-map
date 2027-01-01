@@ -5,7 +5,10 @@ import bpy, bmesh, gzip, json, math, os, sys, random
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
-Q = (sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'preview')
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+Q = ARGS[0] if ARGS else 'preview'  # preview | final | video
+VF0, VF1 = (int(ARGS[1]), int(ARGS[2])) if Q == 'video' and len(ARGS) >= 3 else (0, 0)
+VN = 240  # 드론 영상 전체 장수 (24장/초 × 10초)
 LAT0, LON0 = 8.9762, -79.5105
 KX, KY = 111320 * math.cos(math.radians(LAT0)), 110574
 def P(lat, lon): return ((lon - LON0) * KX, (lat - LAT0) * KY)
@@ -14,6 +17,7 @@ def P(lat, lon): return ((lon - LON0) * KX, (lat - LAT0) * KY)
 SHOTS = {
   'sea':    dict(cam=(1450.0, -350.0, 85.0), aim=(300.0, -60.0, 95.0), lens=32, az=105.0, el=22.0),   # 동쪽 바다에서 타워 단지 (아침 햇빛)
   'street': dict(cam=(-40.0, 430.0, 45.0), aim=(330.0, -150.0, 60.0), lens=24, az=250.0, el=28.0),  # 불러바드 퍼시피카 위 낮은 드론 (오후 햇빛)
+  'balboa': dict(cam=(*P(8.9615, -79.5195), 75.0), aim=(*P(8.9790, -79.5320), 95.0), lens=30, az=110.0, el=24.0),  # 바다에서 본 아베니다 발보아 (아침 햇빛)
 }
 CAMS = [Vector(s['cam'][:2]) for s in SHOTS.values()]
 def cdist(x, y): return min((Vector((x, y)) - c).length for c in CAMS)
@@ -192,13 +196,14 @@ plane('sea', -30000, 30000, -30000, 30000, -0.5, mat_sea())
 # ---------- 나무 ----------
 def mat_leaf():
     m, nt, N, L = new_mat('leaf'); out = N.new('ShaderNodeOutputMaterial')
-    c = ramp(N, rnd(N), L, [(0.0, (0.020, 0.055, 0.012)), (0.5, (0.045, 0.085, 0.020)), (1.0, (0.075, 0.095, 0.030))])
+    c = ramp(N, rnd(N), L, [(0.0, (0.036, 0.100, 0.022)), (0.5, (0.080, 0.150, 0.036)), (1.0, (0.130, 0.170, 0.050))])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.5
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.8; L.new(nz.outputs['Fac'], bump.inputs['Height'])
     b = principled(N, **{'Roughness': 0.75}); L.new(c, b.inputs['Base Color']); L.new(bump.outputs[0], b.inputs['Normal']); L.new(b.outputs[0], out.inputs[0]); return m
 def mat_trunk():
     m, nt, N, L = new_mat('trunk'); out = N.new('ShaderNodeOutputMaterial'); b = principled(N, **{'Base Color': (0.06, 0.045, 0.03, 1), 'Roughness': 0.9}); L.new(b.outputs[0], out.inputs[0]); return m
 TP = os.path.join(HERE, 'ground', 'trees.json')
+def L_(c, ph): return 0.86 + 0.14 * math.sin(c.x * 5.1 + ph) * math.sin(c.y * 4.3 - ph) + 0.05 * math.sin(c.z * 7.0 + ph * 2)
 pb = bmesh.new(); bmesh.ops.create_icosphere(pb, subdivisions=2, radius=1.0); CAN = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
 if os.path.exists(TP):
     pb = bmesh.new(); bmesh.ops.create_cone(pb, cap_ends=False, segments=6, radius1=1.0, radius2=0.7, depth=1.0); TRK = ([v.co.copy() for v in pb.verts], [[v.index for v in f.verts] for f in pb.faces]); pb.free()
@@ -206,7 +211,7 @@ if os.path.exists(TP):
     for x, y, s in json.load(open(TP)):
         if cdist(x, y) > 2600: continue
         hgt = 7.0 * s; rad = 3.2 * s; rv = random.random(); ax, ay = random.uniform(0.85, 1.15), random.uniform(0.85, 1.15)
-        vs = [bm.verts.new((c.x * rad * ax + x, c.y * rad * ay + y, c.z * rad * 0.8 + hgt)) for c in CAN[0]]
+        ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * rad * ax * L_(c, ph) + x, c.y * rad * ay * L_(c, ph) + y, c.z * rad * 0.75 * L_(c, ph) + hgt)) for c in CAN[0]]
         for fi in CAN[1]:
             f = bm.faces.new([vs[k] for k in fi]); f[rl] = rv; f.material_index = 0
         vs = [bm.verts.new((c.x * 0.25 * s + x, c.y * 0.25 * s + y, (c.z + 0.5) * hgt)) for c in TRK[0]]
@@ -326,11 +331,12 @@ if street_pts:
                         f = bm.faces.new((prev[0], prev[1], pair[1], pair[0])); f.material_index = 0; f[rl] = rv
                     prev = pair
         else:
-            vs = [bm.verts.new((c.x * 2.6 * 1.0 + x, c.y * 2.6 + y, c.z * 2.2 + H)) for c in CAN[0]]
+            ph = random.uniform(0, 6.28); vs = [bm.verts.new((c.x * 2.6 * L_(c, ph) + x, c.y * 2.6 * L_(c, ph) + y, c.z * 2.0 * L_(c, ph) + H)) for c in CAN[0]]
             for fi in CAN[1]:
                 f = bm.faces.new([vs[k] for k in fi]); f.material_index = 0; f[rl] = rv
         npalm += 1
     pme = bpy.data.meshes.new('street_trees'); bm.to_mesh(pme); bm.free(); pme.materials.append(mat_leaf()); pme.materials.append(mat_trunk())
+    for p_ in pme.polygons: p_.use_smooth = True
     pob = bpy.data.objects.new('street_trees', pme); sc.collection.objects.link(pob); print('길가 나무', npalm, '그루')
 
 # ---------- 하늘·해 ----------
@@ -349,8 +355,9 @@ co = bpy.data.objects.new('cam', cd); sc.collection.objects.link(co); sc.camera 
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.device = 'CPU'
 final = Q == 'final'
 sc.render.resolution_x, sc.render.resolution_y = (3840, 2160) if final else (1280, 720)
+video = Q == 'video'
 sc.render.resolution_percentage = 100
-cy.samples = 96 if final else 32; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.02 if final else 0.05
+cy.samples = 96 if final else (20 if video else 32); cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.02 if final else 0.05
 cy.use_denoising = True
 try: cy.denoiser = 'OPENIMAGEDENOISE'
 except Exception: pass
@@ -370,6 +377,18 @@ mx = ct.nodes.new('CompositorNodeMixRGB'); mx.inputs[2].default_value = (0.70, 0
 ct.links.new(rp.outputs[0], mx.inputs[0]); ct.links.new(rl_.outputs['Image'], mx.inputs[1]); ct.links.new(mx.outputs[0], comp.inputs[0])
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 92
 os.makedirs(os.path.join(ROOT, 'renders'), exist_ok=True)
+def smooth(t): return t * t * (3 - 2 * t)
+if video:  # 드론 영상: 바다 위에서 옆으로 미끄러지며 푼타 파시피카 스카이라인을 지나감 (예시 경로)
+    s = SHOTS['sea']; sky.sun_elevation = math.radians(s['el']); sky.sun_rotation = math.radians(s['az'])
+    so.rotation_euler = (math.radians(90 - s['el']), 0, math.radians(180 - s['az'])); cd.lens = 30
+    c0, a0 = Vector(s['cam']), Vector(s['aim']); d = (a0 - c0); d.z = 0; d.normalize(); side = Vector((-d.y, d.x, 0))
+    os.makedirs(os.path.join(ROOT, 'renders', 'frames'), exist_ok=True)
+    for f in range(VF0, min(VF1, VN)):
+        t = smooth(f / (VN - 1)); co.location = c0 + side * (-450 + 900 * t) + Vector((0, 0, 40 * t)) - d * (120 * t)
+        aim = a0 + side * (-260 + 520 * t); co.rotation_euler = (aim - co.location).to_track_quat('-Z', 'Y').to_euler()
+        sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = os.path.join(ROOT, 'renders', 'frames', f'f_{f:04d}.png')
+        bpy.ops.render.render(write_still=True); print('장면', f)
+    SHOTS = {}
 for name, s in SHOTS.items():
     sky.sun_elevation = math.radians(s['el']); sky.sun_rotation = math.radians(s['az'])
     so.rotation_euler = (math.radians(90 - s['el']), 0, math.radians(180 - s['az']))

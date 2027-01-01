@@ -1,0 +1,73 @@
+name: 블렌더 드론 영상 (720p 10초, 무료 서버 8대 나눠 렌더링)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/blender-video.yml
+permissions:
+  contents: write
+concurrency:
+  group: blender-video
+  cancel-in-progress: true
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      BV: 4.2.3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow numpy
+      - run: test -f tools/blender/ground/ground.json || python tools/blender/make_ground.py
+      - run: test -f tools/blender/ground/roads.json || python tools/blender/fetch_roads.py
+      - run: python tools/blender/make_trees.py
+      - uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-${{ env.BV }}
+      - run: |
+          if [ ! -x blender/blender ]; then
+            wget -q https://download.blender.org/release/Blender4.2/blender-${BV}-linux-x64.tar.xz
+            mkdir -p blender && tar -xf blender-${BV}-linux-x64.tar.xz -C blender --strip-components=1
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libsm6 libgl1 libxxf86vm1 libxfixes3 libegl1 > /dev/null
+      - name: 장면 렌더링 (이 서버 몫 30장)
+        run: |
+          S=$(( ${{ matrix.part }} * 30 )); E=$(( S + 30 ))
+          blender/blender -b --factory-startup -noaudio --python tools/blender/render_punta.py -- video $S $E
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: renders/frames/*.png
+          retention-days: 2
+  movie:
+    needs: frames
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: renders/frames
+          merge-multiple: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install pillow
+      - name: 출처 표시 + 영상 만들기
+        run: |
+          ls renders/frames | wc -l
+          for f in renders/frames/*.png; do python tools/blender/stamp.py "$f" > /dev/null; done
+          ffmpeg -y -framerate 24 -i renders/frames/f_%04d.png -c:v libx264 -pix_fmt yuv420p -crf 20 -preset veryfast -movflags +faststart renders/punta-drone-720p.mp4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add renders/punta-drone-720p.mp4
+          git commit -m "블렌더 드론 영상 (720p, 10초)"
+          git pull --rebase origin main
+          git push
